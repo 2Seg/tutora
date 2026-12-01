@@ -1,34 +1,35 @@
 <script lang="ts" setup>
+import { Head } from '@inertiajs/vue3';
 import UserNavigationMenu from '@/components/user/UserNavigationMenu.vue';
 import AppLogo from '@/components/shared/AppLogo.vue';
 import ProfileMenu from '@/components/user/UserMenu.vue';
 import MainHeader from '@/components/shared/MainHeader.vue';
-import { useUserNavigation } from '@/composables/useUserNavigation';
+import { useUserNavigation } from '@/composables/navigation/useUserNavigation';
+import { Toaster } from '@/components/ui/sonner';
 
 const { current } = useUserNavigation();
 </script>
 
 <template>
-    <div class="flex h-dvh flex-col">
-        <header class="flex justify-between min-w-screen px-6 pt-3 pb-1">
+    <Head :title="current?.label" />
+    <div class="flex min-h-dvh flex-col lg:h-dvh">
+        <header class="flex items-center justify-between gap-4 px-4 pt-3 pb-1 sm:px-6">
             <AppLogo></AppLogo>
             <ProfileMenu></ProfileMenu>
         </header>
 
-        <div class="px-6 py-2">
+        <div class="px-4 py-2 sm:px-6">
             <UserNavigationMenu></UserNavigationMenu>
         </div>
 
         <section v-if="current" class="px-2 py-2">
-            <MainHeader
-                :description="current.description"
-                :title="current.title"
-            />
+            <MainHeader :description="current.description" :title="current.title" />
         </section>
 
-        <!--        <main class="grid flex-1 grid-cols-3 content-start gap-6 px-6 pb-6">-->
-        <main class="flex min-h-0 flex-1 flex-col overflow-y-auto px-6 pb-6">
+        <main class="flex flex-1 flex-col px-4 pb-6 sm:px-6 lg:min-h-0 lg:overflow-y-auto">
             <slot />
         </main>
+
+        <Toaster close-button close-button-position="top-right" position="top-center" />
     </div>
 </template>
