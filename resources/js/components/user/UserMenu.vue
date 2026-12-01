@@ -26,7 +26,7 @@ const items = useUserMenu();
                     <UserAvatar :user="user" />
                     <span class="hidden font-bold sm:inline">{{ user.fullName }}</span>
                 </NavigationMenuTrigger>
-                <NavigationMenuContent>
+                <NavigationMenuContent class="max-md:absolute max-md:right-0 max-md:left-auto max-md:z-50 max-md:w-auto">
                     <ul class="flex flex-col justify-evenly w-43 h-30">
                         <template v-for="(item, index) in items" :key="item.key">
                             <Separator v-if="index === items.length - 1" />
