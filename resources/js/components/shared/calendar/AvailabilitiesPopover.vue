@@ -50,7 +50,7 @@ const sendEmptyListWhenNoSlot = (data: Record<string, unknown>) => ({ availabili
         :title="trans('calendar.availability.popover.title')"
         align="start"
         popover-class="flex max-h-(--reka-popover-content-available-height) w-96 flex-col gap-3"
-        side="right"
+        side="bottom"
         @update:open="onOpenChange"
     >
         <template #trigger>
