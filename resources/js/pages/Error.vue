@@ -28,7 +28,7 @@ function goBack(): void {
 
 <template>
     <Head :title="$t('error.default.title')" />
-    <main class="min-h-screen flex flex-col items-center justify-center gap-2">
+    <main class="min-h-screen px-4 flex flex-col items-center justify-center gap-2">
         <Card class="bg-card w-full max-w-sm">
             <CardHeader class="flex items-center justify-center">
                 <AppLogo />

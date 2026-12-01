@@ -26,8 +26,8 @@ watch(selectedStudentId, (studentId) =>
 </script>
 
 <template>
-    <div class="grid grid-cols-3 content-start gap-6">
-        <section class="col-span-2 flex flex-col">
+    <div class="grid grid-cols-1 content-start gap-4 lg:grid-cols-3 lg:gap-6">
+        <section class="flex flex-col lg:col-span-2">
             <DataTable
                 v-model:selected-row-id="selectedStudentId"
                 class="min-h-0 flex-1 h-full"

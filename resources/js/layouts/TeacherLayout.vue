@@ -12,13 +12,13 @@ const { current } = useUserNavigation();
 
 <template>
     <Head :title="current?.label" />
-    <div class="flex h-dvh flex-col">
-        <header class="flex justify-between min-w-screen px-6 pt-3 pb-1">
+    <div class="flex min-h-dvh flex-col lg:h-dvh">
+        <header class="flex items-center justify-between gap-4 px-4 pt-3 pb-1 sm:px-6">
             <AppLogo></AppLogo>
             <ProfileMenu></ProfileMenu>
         </header>
 
-        <div class="px-6 py-2">
+        <div class="px-4 py-2 sm:px-6">
             <UserNavigationMenu></UserNavigationMenu>
         </div>
 
@@ -26,7 +26,7 @@ const { current } = useUserNavigation();
             <MainHeader :description="current.description" :title="current.title" />
         </section>
 
-        <main class="flex min-h-0 flex-1 flex-col overflow-y-auto px-6 pb-6">
+        <main class="flex flex-1 flex-col px-4 pb-6 sm:px-6 lg:min-h-0 lg:overflow-y-auto">
             <slot />
         </main>
 

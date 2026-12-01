@@ -216,10 +216,10 @@ onMounted(() => {
 
 <template>
     <section
-        class="text-foreground overflow-x-auto **:data-moving:z-10 **:data-moving:scale-105 **:data-moving:shadow-lg"
+        class="text-foreground min-w-0 **:data-moving:z-10 **:data-moving:scale-105 **:data-moving:shadow-lg"
     >
-        <div class="min-w-175">
-            <header class="mb-4 flex items-center gap-x-4 whitespace-nowrap">
+        <div>
+            <header class="mb-4 flex flex-wrap items-center gap-x-4 gap-y-2">
                 <div class="flex items-center gap-1">
                     <Button size="sm" variant="secondary" @click="goToThisWeek">This week</Button>
 
@@ -230,13 +230,13 @@ onMounted(() => {
                         </PaginationContent>
                     </Pagination>
                 </div>
-                <h2 class="m-0 font-serif text-[26px] font-normal">{{ rangeTitle }}</h2>
-                <p class="m-0 ml-auto text-[13px] text-muted-foreground">{{ timezoneLabel }}</p>
+                <h2 class="m-0 font-serif text-xl font-normal sm:text-[26px]">{{ rangeTitle }}</h2>
+                <p class="m-0 text-[13px] text-muted-foreground sm:ml-auto">{{ timezoneLabel }}</p>
             </header>
 
             <div
                 ref="scroller"
-                class="relative h-120 max-h-[75dvh] overflow-y-auto overscroll-contain rounded-2xl bg-card"
+                class="relative h-120 max-h-[75dvh] overflow-auto overscroll-contain rounded-2xl bg-card"
             >
                 <div :class="gridColumns" class="sticky top-0 z-30 h-10 border-b border-border bg-card">
                     <div class="sticky left-0 z-20 bg-card" />
@@ -255,7 +255,7 @@ onMounted(() => {
                 </div>
 
                 <div ref="body" :class="gridColumns" @pointerdown="onBodyPointerDown">
-                    <div class="sticky left-0 z-20 bg-card">
+                    <div class="sticky left-0 z-25 bg-card">
                         <div v-for="(label, hour) in hourLabels" :key="hour" class="relative h-10">
                             <span
                                 v-if="hour > 0"

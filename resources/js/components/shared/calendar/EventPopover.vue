@@ -1,22 +1,14 @@
 <script lang="ts" setup>
-import { Trash2, SquarePen, X } from '@lucide/vue';
 import { computed, ref, shallowRef, watch } from 'vue';
-import { Button } from '@/components/ui/button';
 import { Popover, PopoverAnchor, PopoverContent } from '@/components/ui/popover';
-import TimeOffDetails from '@/components/shared/calendar/event-popover/TimeOffDetails.vue';
-import TimeOffForm from '@/components/shared/calendar/event-popover/TimeOffForm.vue';
-import DraftForm from '@/components/shared/calendar/event-popover/DraftForm.vue';
-import LessonDetails from '@/components/shared/calendar/event-popover/LessonDetails.vue';
-import type { CalendarEvent, Draft, DraftUpdate, Lesson, SlotSelection, TimeOff } from '@/types/calendar';
+import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet';
+import { useIsMobile } from '@/composables/useIsMobile';
+import EventPanel from '@/components/shared/calendar/event-popover/EventPanel.vue';
+import type { CalendarEvent, Draft, DraftUpdate, ShownEvent, TimeOff } from '@/types/calendar';
 import { StudentSummary } from '@/types/Student';
-import { ButtonGroup } from '@/components/ui/button-group';
 import { toDate, toWallClock } from '@/lib/calendar-utils';
-import ConfirmDialog from '@/components/shared/ConfirmDialog.vue';
-import { deleteMethod } from '@/routes/teacher/calendar/events';
 import { toast } from 'vue-sonner';
 import { trans } from 'laravel-vue-i18n';
-
-type Shown = { kind: 'draft'; event: Draft } | { kind: 'lesson'; event: Lesson } | { kind: 'time_off'; event: TimeOff };
 
 const props = defineProps<{
     container: HTMLElement | null;
@@ -33,8 +25,9 @@ const emit = defineEmits<{
     'preview-time-off': [timeOff: TimeOff | null];
 }>();
 
+const isMobile = useIsMobile();
 const anchor = shallowRef<HTMLElement>();
-const shown = shallowRef<Shown>();
+const shown = shallowRef<ShownEvent>();
 const isEditing = ref(false);
 
 watch(
@@ -51,8 +44,8 @@ function onTimeOffDeleted() {
     emit('close');
 }
 
-function previewTimeOff(timeOff: TimeOff, slot: SlotSelection) {
-    emit('preview-time-off', { ...timeOff, ...slot });
+function onSheetOpenChange(open: boolean) {
+    if (!open) emit('close');
 }
 
 watch(
@@ -87,17 +80,47 @@ const reference = computed(() => {
     };
 });
 
-const isOpen = computed(() => !props.isMoving && !!anchor.value && !!(props.draft ?? props.event));
+const hasShownEvent = computed(() => !props.isMoving && !!(props.draft ?? props.event));
+const isPopoverOpen = computed(() => hasShownEvent.value && !!anchor.value);
 const isEditable = computed(() => {
     if (shown.value?.kind === 'time_off') return true;
     if (shown.value?.kind !== 'lesson') return false;
     return toDate(shown.value.event.startsAt) > toWallClock(new Date(), props.timezone);
 });
 const isDeletable = computed(() => shown.value?.kind === 'time_off');
+const sheetTitle = computed(() => {
+    const type = shown.value?.kind === 'draft' ? shown.value.event.type : shown.value?.kind;
+    return type ? trans(`calendar.event.popover.${type}`) : '';
+});
 </script>
 
 <template>
-    <Popover :open="isOpen">
+    <Sheet v-if="isMobile" :open="hasShownEvent" @update:open="onSheetOpenChange">
+        <SheetContent
+            :show-close-button="false"
+            class="max-h-[85dvh] gap-3 overflow-y-auto rounded-t-2xl p-4"
+            data-keep-draft
+            side="bottom"
+            @open-auto-focus.prevent
+        >
+            <SheetTitle class="sr-only">{{ sheetTitle }}</SheetTitle>
+            <EventPanel
+                v-if="shown"
+                v-model:is-editing="isEditing"
+                :is-deletable="isDeletable"
+                :is-editable="isEditable"
+                :shown="shown"
+                :students="props.students"
+                :timezone="props.timezone"
+                @close="emit('close')"
+                @preview-time-off="emit('preview-time-off', $event)"
+                @time-off-deleted="onTimeOffDeleted"
+                @update-draft="emit('update-draft', $event)"
+            />
+        </SheetContent>
+    </Sheet>
+
+    <Popover v-else :open="isPopoverOpen">
         <PopoverAnchor :reference="reference" />
 
         <PopoverContent
@@ -109,70 +132,19 @@ const isDeletable = computed(() => shown.value?.kind === 'time_off');
             @interact-outside.prevent
             @open-auto-focus.prevent
         >
-            <div class="absolute top-2 right-2 flex flex-row gap-0.5">
-                <ButtonGroup>
-                    <ConfirmDialog
-                        v-if="shown && shown.kind !== 'draft' && isDeletable && !isEditing"
-                        :action="deleteMethod(Number(shown.event.id))"
-                        :title="$t('calendar.event.dialog.delete_time_off')"
-                        destructive
-                        @success="onTimeOffDeleted"
-                    >
-                        <Button
-                            :aria-label="$t('calendar.event.popover.delete')"
-                            :title="$t('calendar.event.popover.delete')"
-                            size="icon-sm"
-                            variant="destructive-ghost"
-                        >
-                            <Trash2 />
-                        </Button>
-                    </ConfirmDialog>
-                    <Button
-                        v-if="isEditable && !isEditing"
-                        :aria-label="$t('calendar.event.popover.edit')"
-                        :title="$t('calendar.event.popover.edit')"
-                        size="icon-sm"
-                        variant="warning-ghost"
-                        @click="isEditing = true"
-                    >
-                        <SquarePen />
-                    </Button>
-                </ButtonGroup>
-                <Button
-                    :aria-label="$t('calendar.event.popover.close')"
-                    :title="$t('calendar.event.popover.close')"
-                    size="icon-sm"
-                    variant="ghost"
-                    @click="emit('close')"
-                >
-                    <X />
-                </Button>
-            </div>
-
-            <DraftForm
-                v-if="shown?.kind === 'draft'"
-                :draft="shown.event"
+            <EventPanel
+                v-if="shown"
+                v-model:is-editing="isEditing"
+                :is-deletable="isDeletable"
+                :is-editable="isEditable"
+                :shown="shown"
                 :students="props.students"
                 :timezone="props.timezone"
-                @cancel="emit('close')"
-                @update="emit('update-draft', $event)"
+                @close="emit('close')"
+                @preview-time-off="emit('preview-time-off', $event)"
+                @time-off-deleted="onTimeOffDeleted"
+                @update-draft="emit('update-draft', $event)"
             />
-            <LessonDetails
-                v-else-if="shown?.kind === 'lesson'"
-                :event="shown.event"
-                :is-editing="isEditing"
-                :timezone="props.timezone"
-                @done="isEditing = false"
-            />
-            <TimeOffForm
-                v-else-if="shown?.kind === 'time_off' && isEditing"
-                :key="shown.event.id"
-                :event="shown.event"
-                :timezone="props.timezone"
-                @done="isEditing = false"
-                @update="previewTimeOff(shown.event, $event)"
-            />
-            <TimeOffDetails v-else-if="shown?.kind === 'time_off'" :event="shown.event" />
         </PopoverContent>
     </Popover>
 </template>

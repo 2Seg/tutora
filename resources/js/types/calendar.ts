@@ -48,3 +48,8 @@ export interface Draft extends SlotSelection {
 }
 
 export type DraftUpdate = Partial<Pick<Draft, 'type' | 'title' | 'status' | 'studentId' | 'startsAt' | 'endsAt'>>;
+
+export type ShownEvent =
+    | { kind: 'draft'; event: Draft }
+    | { kind: 'lesson'; event: Lesson }
+    | { kind: 'time_off'; event: TimeOff };

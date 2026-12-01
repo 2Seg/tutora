@@ -24,7 +24,7 @@ const items = useUserMenu();
             <NavigationMenuItem>
                 <NavigationMenuTrigger class="flex gap-3 h-10">
                     <UserAvatar :user="user" />
-                    <span class="font-bold">{{ user.fullName }}</span>
+                    <span class="hidden font-bold sm:inline">{{ user.fullName }}</span>
                 </NavigationMenuTrigger>
                 <NavigationMenuContent>
                     <ul class="flex flex-col justify-evenly w-43 h-30">

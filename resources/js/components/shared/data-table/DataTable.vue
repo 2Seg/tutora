@@ -65,7 +65,7 @@ const to = computed(() => Math.min((pagination.value.pageIndex + 1) * pagination
 
 <template>
     <div class="space-y-4">
-        <div class="flex items-center justify-between">
+        <div class="flex items-center justify-between gap-2">
             <SearchInput
                 :model-value="table.atoms.globalFilter.get() ?? ''"
                 :placeholder="searchPlaceholder"
@@ -119,7 +119,7 @@ const to = computed(() => Math.min((pagination.value.pageIndex + 1) * pagination
                 </TableBody>
             </Table>
 
-            <div class="mt-auto flex items-center justify-between px-3">
+            <div class="mt-auto flex flex-col items-center gap-2 px-3 sm:flex-row sm:justify-between">
                 <p class="text-sm text-primary">
                     {{
                         $tChoice('common.pagination.results', total, {
