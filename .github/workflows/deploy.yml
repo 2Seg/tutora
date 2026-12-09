@@ -4,11 +4,11 @@ on:
   workflow_dispatch:
     inputs:
       ref:
-        description: Branch or tag to deploy (e.g. main or v0.2.0)
+        description: Branch or tag (main or 0.2.0)
         required: true
         default: main
       rollback:
-        description: Rollback (skip tests, redeploy an existing image only)
+        description: Rollback
         type: boolean
         default: false
 
