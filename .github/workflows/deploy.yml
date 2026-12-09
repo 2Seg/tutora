@@ -111,8 +111,9 @@ jobs:
           DEPLOYMENT_UUID: ${{ steps.coolify.outputs.deployment_uuid }}
         run: |
           while true; do
-            status=$(curl --fail-with-body -sS "$COOLIFY_URL/api/v1/deployments/$DEPLOYMENT_UUID" \
-              -H "Authorization: Bearer $COOLIFY_TOKEN" | jq -r '.status')
+            response=$(curl --fail-with-body -sS "$COOLIFY_URL/api/v1/deployments/$DEPLOYMENT_UUID" \
+              -H "Authorization: Bearer $COOLIFY_TOKEN")
+            status=$(jq -r '.status' <<<"$response")
             echo "Coolify deployment status: $status"
             case "$status" in
               finished) exit 0 ;;
