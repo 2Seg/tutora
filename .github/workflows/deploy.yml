@@ -21,15 +21,33 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  tests:
+  check-tests:
     if: ${{ !inputs.rollback }}
-    uses: ./.github/workflows/tests.yml
-    with:
-      ref: ${{ inputs.ref }}
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+    outputs:
+      sha: ${{ steps.green.outputs.sha }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REF: ${{ inputs.ref }}
+    steps:
+      - name: Require a green Tests run on this commit
+        id: green
+        run: |
+          sha=$(gh api "repos/$GITHUB_REPOSITORY/commits/$REF" --jq .sha)
+          green=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/tests.yml/runs?head_sha=$sha&event=push&status=success" --jq .total_count)
+          if [ "$green" -eq 0 ]; then
+            echo "::error::No successful Tests run on main for $sha. Wait for it to finish or fix the tests, then deploy again."
+            exit 1
+          fi
+          echo "Tests passed on $sha"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
 
   deploy:
-    needs: tests
-    if: ${{ !cancelled() && (needs.tests.result == 'success' || needs.tests.result == 'skipped') }}
+    needs: check-tests
+    if: ${{ !cancelled() && (needs.check-tests.result == 'success' || needs.check-tests.result == 'skipped') }}
     runs-on: ubuntu-latest
     env:
       IMAGE: ghcr.io/${{ github.repository_owner }}/tutora
@@ -40,7 +58,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: ${{ inputs.ref }}
+          ref: ${{ needs.check-tests.outputs.sha || inputs.ref }}
           fetch-depth: 0
 
       - name: Resolve image tag
