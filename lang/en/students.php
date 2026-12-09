@@ -10,6 +10,7 @@ return [
 
     'card' => [
         'email' => 'Email',
+        'no_email' => 'No email',
         'phone' => 'Phone',
         'timezone' => 'Timezone',
         'next_lesson' => 'Next lesson',
@@ -37,6 +38,7 @@ return [
             'search' => 'Search timezone…',
             'empty' => 'No timezone found',
         ],
+        'optional' => '(optional)',
         'cancel' => 'Cancel',
         'save' => 'Save',
         'toast' => ['created' => 'Student created'],

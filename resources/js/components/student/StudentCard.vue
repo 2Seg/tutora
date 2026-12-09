@@ -58,7 +58,9 @@ const calendarUrl = computed(
                         <p class="text-xs uppercase text-muted-foreground">
                             {{ $t('students.card.email') }}
                         </p>
-                        <p class="text-sm">{{ student.email }}</p>
+                        <p :class="['text-sm', { 'text-muted-foreground': !student.email }]">
+                            {{ student.email ?? $t('students.card.no_email') }}
+                        </p>
                     </div>
                     <div>
                         <p class="text-xs uppercase text-muted-foreground">

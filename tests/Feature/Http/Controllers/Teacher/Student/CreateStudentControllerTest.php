@@ -47,6 +47,19 @@ final class CreateStudentControllerTest extends FeatureTestCase
         $this->assertSame('Europe/Paris', $student->timezone);
     }
 
+    public function testItStoresAStudentWithoutEmail(): void
+    {
+        // Arrange
+        $user = User::factory()->create();
+
+        // Act
+        $actual = $this->actingAs($user)->post('/teacher/students', ['email' => ''] + self::VALID_DATA);
+
+        // Assert
+        $actual->assertRedirect('/teacher/students');
+        $this->assertNull($user->students()->sole()->email);
+    }
+
     public function testItRejectsADuplicateEmail(): void
     {
         // Arrange
@@ -70,7 +83,8 @@ final class CreateStudentControllerTest extends FeatureTestCase
         $actual = $this->actingAs($user)->post('/teacher/students');
 
         // Assert
-        $actual->assertSessionHasErrors(['email', 'first_name', 'last_name', 'phone', 'timezone']);
+        $actual->assertSessionHasErrors(['first_name', 'last_name', 'phone', 'timezone']);
+        $actual->assertSessionDoesntHaveErrors('email');
         $this->assertDatabaseCount('students', 0);
     }
 }

@@ -59,6 +59,18 @@ final class StudentResourceTest extends UnitTestCase
         $this->assertSame('test@test.com', $actual['email']);
     }
 
+    public function testItSerializesNullStudentEmail(): void
+    {
+        // Arrange
+        $this->student->email = null;
+
+        // Act
+        $actual = (new StudentResource($this->student))->resolve($this->request);
+
+        // Assert
+        $this->assertNull($actual['email']);
+    }
+
     public function testItSerializesStudentFirstName(): void
     {
         // Arrange

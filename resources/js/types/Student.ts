@@ -9,7 +9,7 @@ export interface NextLesson {
 export interface Student {
     id: number;
     userId: number;
-    email: string;
+    email: string | null;
     firstName: string;
     lastName: string;
     fullName: string;

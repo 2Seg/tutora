@@ -12,7 +12,7 @@ final class CreateStudentRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'email' => ['required', 'string', 'email', 'max:255', 'unique:students,email'],
+            'email' => ['nullable', 'string', 'email', 'max:255', 'unique:students,email'],
             'first_name' => ['required', 'string', 'max:255'],
             'last_name' => ['required', 'string', 'max:255'],
             'phone' => ['required', 'string', 'regex:/^\+[1-9](?: ?\d){7,14}$/'],
@@ -25,7 +25,7 @@ final class CreateStudentRequest extends FormRequest
         $attributes = $this->validated();
 
         return new CreateStudentData(
-            $attributes['email'],
+            $attributes['email'] ?? null,
             $attributes['first_name'],
             $attributes['last_name'],
             $attributes['phone'],

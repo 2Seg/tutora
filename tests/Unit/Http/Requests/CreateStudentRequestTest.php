@@ -23,16 +23,6 @@ final class CreateStudentRequestTest extends UnitTestCase
         $this->createStudentRequest = new CreateStudentRequest();
     }
 
-    public function testItFailsIfEmailIsMissing(): void
-    {
-        // Act
-        $validator = $this->makeValidator([]);
-
-        // Assert
-        $this->assertTrue($validator->fails());
-        $this->assertArrayHasKey('Required', $validator->failed()['email']);
-    }
-
     public function testItFailsIfEmailIsNotAString(): void
     {
         // Arrange
@@ -205,24 +195,6 @@ final class CreateStudentRequestTest extends UnitTestCase
         $this->assertArrayHasKey('Regex', $validator->failed()['phone']);
     }
 
-    public function testItPassesIfPhoneHasSpacesBetweenDigits(): void
-    {
-        // Arrange
-        $data = [
-            'email' => 'john@doe.com',
-            'first_name' => 'John',
-            'last_name' => 'Doe',
-            'phone' => '+33 6 12 34 56 78',
-            'timezone' => 'Europe/Paris',
-        ];
-
-        // Act
-        $validator = $this->makeValidator($data);
-
-        // Assert
-        $this->assertTrue($validator->passes());
-    }
-
     public function testItFailsIfTimezoneIsMissing(): void
     {
         // Act
@@ -277,6 +249,59 @@ final class CreateStudentRequestTest extends UnitTestCase
         $this->assertTrue($validator->passes());
     }
 
+    public function testItPassesIfEmailIsMissing(): void
+    {
+        // Arrange
+        $data = [
+            'first_name' => 'John',
+            'last_name' => 'Doe',
+            'phone' => '+33612345678',
+            'timezone' => 'Europe/Paris',
+        ];
+
+        // Act
+        $validator = $this->makeValidator($data);
+
+        // Assert
+        $this->assertTrue($validator->passes());
+    }
+
+    public function testItPassesIfEmailIsNull(): void
+    {
+        // Arrange
+        $data = [
+            'email' => null,
+            'first_name' => 'John',
+            'last_name' => 'Doe',
+            'phone' => '+33612345678',
+            'timezone' => 'Europe/Paris',
+        ];
+
+        // Act
+        $validator = $this->makeValidator($data);
+
+        // Assert
+        $this->assertTrue($validator->passes());
+    }
+
+    public function testItPassesIfPhoneHasSpacesBetweenDigits(): void
+    {
+        // Arrange
+        $data = [
+            'email' => 'john@doe.com',
+            'first_name' => 'John',
+            'last_name' => 'Doe',
+            'phone' => '+33 6 12 34 56 78',
+            'timezone' => 'Europe/Paris',
+        ];
+
+        // Act
+        $validator = $this->makeValidator($data);
+
+        // Assert
+        $this->assertTrue($validator->passes());
+    }
+
     public function testItBuildsStudentData(): void
     {
         // Arrange
@@ -297,6 +322,23 @@ final class CreateStudentRequestTest extends UnitTestCase
         $this->assertSame('Doe', $actual->lastName);
         $this->assertSame('+33612345678', $actual->phone);
         $this->assertSame('Europe/Paris', $actual->timezone);
+    }
+
+    public function testItBuildsStudentDataWithoutEmail(): void
+    {
+        // Arrange
+        $this->createStudentRequest->setValidator($this->makeValidator([
+            'first_name' => 'John',
+            'last_name' => 'Doe',
+            'phone' => '+33612345678',
+            'timezone' => 'Europe/Paris',
+        ]));
+
+        // Act
+        $actual = $this->createStudentRequest->toStudentData();
+
+        // Assert
+        $this->assertNull($actual->email);
     }
 
     private function makeValidator(array $data, int $existingEmailCount = 0): Validator

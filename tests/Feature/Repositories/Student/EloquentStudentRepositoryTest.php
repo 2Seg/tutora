@@ -116,6 +116,23 @@ final class EloquentStudentRepositoryTest extends FeatureTestCase
         ]);
     }
 
+    public function testItStoresStudentWithoutEmail(): void
+    {
+        // Arrange
+        $user = User::factory()->create();
+        $createStudentData = new CreateStudentData(null, 'John', 'Doe', '+33612345678', 'Europe/Paris');
+
+        // Act
+        $this->studentRepository->storeForUser($user, $createStudentData);
+
+        // Assert
+        $this->assertDatabaseHas('students', [
+            'user_id' => $user->id,
+            'email' => null,
+            'first_name' => 'John',
+        ]);
+    }
+
     public function testItLoadsTheEarliestUpcomingLessonAsNextLesson(): void
     {
         // Arrange
