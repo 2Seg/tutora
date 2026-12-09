@@ -33,6 +33,10 @@ return [
             'email' => 'john.doe@example.com',
             'phone' => '+33 6 12 34 56 78',
         ],
+        'timezone' => [
+            'search' => 'Search timezone…',
+            'empty' => 'No timezone found',
+        ],
         'cancel' => 'Cancel',
         'save' => 'Save',
         'toast' => ['created' => 'Student created'],
