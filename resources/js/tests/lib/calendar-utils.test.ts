@@ -694,17 +694,13 @@ describe('describeTimezone', () => {
     });
 
     /** Stubs Intl.DateTimeFormat so results don't depend on ICU data. */
-    function mockIntl(opts: { longGeneric?: string; longOffset?: string }) {
+    function mockIntl(longOffset?: string) {
         const formatToParts = vi.fn((_at?: Date) => [] as { type: string; value: string }[]);
-        vi.spyOn(Intl, 'DateTimeFormat').mockImplementation(function (
-            _locale?: unknown,
-            options?: Intl.DateTimeFormatOptions,
-        ) {
+        vi.spyOn(Intl, 'DateTimeFormat').mockImplementation(function () {
             return {
                 formatToParts: (at?: Date) => {
                     formatToParts(at);
-                    const value = options?.timeZoneName === 'longGeneric' ? opts.longGeneric : opts.longOffset;
-                    return value === undefined ? [] : [{ type: 'timeZoneName', value }];
+                    return longOffset === undefined ? [] : [{ type: 'timeZoneName', value: longOffset }];
                 },
             };
         } as any);
@@ -715,49 +711,54 @@ describe('describeTimezone', () => {
         expect(describeTimezone(new Date('2024-07-01T12:00:00Z'))).toBe('UTC+0');
     });
 
-    it('describes a named timezone with the real Intl', () => {
-        expect(describeTimezone(new Date('2024-01-15T12:00:00Z'), 'Europe/Paris')).toBe(
-            'Central European Time (UTC+1)',
-        );
+    it('describes a regional timezone with the real Intl', () => {
+        expect(describeTimezone(new Date('2024-01-15T12:00:00Z'), 'Europe/Paris')).toBe('Europe/Paris (UTC+1)');
     });
 
-    it('shows the timezone name and its offset', () => {
-        mockIntl({ longGeneric: 'Central European Time', longOffset: 'GMT+02:00' });
-        expect(describeTimezone(undefined, 'Europe/Paris')).toBe('Central European Time (UTC+2)');
+    it('shows the timezone identifier and its offset', () => {
+        mockIntl('GMT+02:00');
+        expect(describeTimezone(undefined, 'Europe/Paris')).toBe('Europe/Paris (UTC+2)');
     });
 
     it('formats negative offsets', () => {
-        mockIntl({ longGeneric: 'Eastern Time', longOffset: 'GMT-04:00' });
-        expect(describeTimezone(undefined, 'America/New_York')).toBe('Eastern Time (UTC-4)');
+        mockIntl('GMT-04:00');
+        expect(describeTimezone(undefined, 'America/New_York')).toBe('America/New_York (UTC-4)');
     });
 
     it('keeps the minutes of half-hour offsets', () => {
-        mockIntl({ longGeneric: 'India Standard Time', longOffset: 'GMT+05:30' });
-        expect(describeTimezone(undefined, 'Asia/Kolkata')).toBe('India Standard Time (UTC+5:30)');
+        mockIntl('GMT+05:30');
+        expect(describeTimezone(undefined, 'Asia/Kolkata')).toBe('Asia/Kolkata (UTC+5:30)');
     });
 
-    it('shows only the offset when the name is just a GMT±N offset', () => {
-        mockIntl({ longGeneric: 'GMT-03:00', longOffset: 'GMT-03:00' });
-        expect(describeTimezone(undefined, 'America/Argentina/Buenos_Aires')).toBe('UTC-3');
+    it('keeps nested identifiers as they are', () => {
+        mockIntl('GMT-03:00');
+        expect(describeTimezone(undefined, 'America/Argentina/Buenos_Aires')).toBe(
+            'America/Argentina/Buenos_Aires (UTC-3)',
+        );
     });
 
     it('falls back to plain "UTC" when there is no offset (e.g. London in winter)', () => {
-        mockIntl({ longGeneric: 'United Kingdom Time', longOffset: 'GMT' });
-        expect(describeTimezone(undefined, 'Europe/London')).toBe('United Kingdom Time (UTC)');
+        mockIntl('GMT');
+        expect(describeTimezone(undefined, 'Europe/London')).toBe('Europe/London (UTC)');
     });
 
-    it('handles the UTC zone itself', () => {
-        mockIntl({ longGeneric: 'GMT+00:00', longOffset: 'GMT' });
+    it('shows only the offset for the UTC zone itself', () => {
+        mockIntl('GMT');
         expect(describeTimezone(undefined, 'UTC')).toBe('UTC');
     });
 
+    it('shows only the offset for Etc zones', () => {
+        mockIntl('GMT-05:00');
+        expect(describeTimezone(undefined, 'Etc/GMT+5')).toBe('UTC-5');
+    });
+
     it('degrades gracefully when Intl returns no timeZoneName parts', () => {
-        mockIntl({});
-        expect(describeTimezone(undefined, 'Europe/Paris')).toBe('UTC');
+        mockIntl();
+        expect(describeTimezone(undefined, 'Europe/Paris')).toBe('Europe/Paris (UTC)');
     });
 
     it('formats the given date (so DST is evaluated at that moment)', () => {
-        const formatToParts = mockIntl({ longGeneric: 'Central European Time', longOffset: 'GMT+01:00' });
+        const formatToParts = mockIntl('GMT+01:00');
         const at = new Date('2024-01-15T12:00:00Z');
         describeTimezone(at, 'Europe/Paris');
         expect(formatToParts).toHaveBeenCalledWith(at);

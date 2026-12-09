@@ -236,15 +236,14 @@ export function layoutOverlaps<T extends { startMin: number; endMin: number }>(
 }
 
 export function describeTimezone(at: Date = new Date(), tz: string = CALENDAR_TIME_ZONE): string {
-    const part = (timeZoneName: 'longGeneric' | 'longOffset') =>
-        new Intl.DateTimeFormat('en-GB', { timeZone: tz, timeZoneName })
+    const longOffset =
+        new Intl.DateTimeFormat('en-GB', { timeZone: tz, timeZoneName: 'longOffset' })
             .formatToParts(at)
             .find((p) => p.type === 'timeZoneName')?.value ?? '';
 
-    const name = part('longGeneric');
-    const match = /GMT([+-])(\d{2}):(\d{2})/.exec(part('longOffset'));
+    const match = /GMT([+-])(\d{2}):(\d{2})/.exec(longOffset);
     const offset = match ? `UTC${match[1]}${Number(match[2])}${match[3] !== '00' ? `:${match[3]}` : ''}` : 'UTC';
-    const hasName = name !== '' && !/^(GMT|UTC)/.test(name);
+    const isRegionalZone = tz.includes('/') && !tz.startsWith('Etc/');
 
-    return hasName ? `${name} (${offset})` : offset;
+    return isRegionalZone ? `${tz} (${offset})` : offset;
 }
