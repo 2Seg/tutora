@@ -29,10 +29,10 @@ const teacherTimezone = usePage().props.auth.user.timezone;
 const selectedTimezone = ref(teacherTimezone);
 
 const textFields = [
-    { name: 'first_name', type: 'text', autocomplete: 'given-name' },
-    { name: 'last_name', type: 'text', autocomplete: 'family-name' },
-    { name: 'email', type: 'email', autocomplete: 'email' },
-    { name: 'phone', type: 'tel', autocomplete: 'tel' },
+    { name: 'first_name', type: 'text', autocomplete: 'given-name', optional: false },
+    { name: 'last_name', type: 'text', autocomplete: 'family-name', optional: false },
+    { name: 'email', type: 'email', autocomplete: 'email', optional: true },
+    { name: 'phone', type: 'tel', autocomplete: 'tel', optional: false },
 ] as const;
 
 function onCreated() {
@@ -56,7 +56,12 @@ function onCreated() {
 
         <Form #default="{ errors, processing }" :action="store()" class="flex flex-col gap-3" @success="onCreated">
             <div v-for="field in textFields" :key="field.name" class="flex flex-col gap-1">
-                <Label :for="`student-${field.name}`">{{ trans(`students.create.fields.${field.name}`) }}</Label>
+                <Label :for="`student-${field.name}`">
+                    {{ trans(`students.create.fields.${field.name}`) }}
+                    <span v-if="field.optional" class="font-normal text-muted-foreground">
+                        {{ trans('students.create.optional') }}
+                    </span>
+                </Label>
                 <Input
                     :id="`student-${field.name}`"
                     :aria-invalid="!!errors[field.name]"
@@ -84,7 +89,7 @@ function onCreated() {
                     <ComboboxList align="start" class="w-(--reka-combobox-trigger-width)">
                         <ComboboxInput :placeholder="trans('students.create.timezone.search')" />
                         <ComboboxEmpty>{{ trans('students.create.timezone.empty') }}</ComboboxEmpty>
-                        <ComboboxViewport class="max-h-82">
+                        <ComboboxViewport class="max-h-50">
                             <ComboboxGroup>
                                 <ComboboxItem v-for="timezone in timezones" :key="timezone" :value="timezone">
                                     <span class="truncate">{{ timezone }}</span>
