@@ -26,6 +26,7 @@ export const studentColumns = columnHelper.columns([
         id: 'pastLessonsCount',
         size: 100,
         enableGlobalFilter: false,
-        header: () => trans('students.table.columns.lessons'),
+        header: () => h('div', { class: 'text-right' }, trans('students.table.columns.lessons')),
+        cell: ({ getValue }) => h('div', { class: 'text-right' }, getValue()),
     }),
 ]);
