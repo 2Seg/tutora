@@ -132,6 +132,115 @@ final class EloquentEventRepositoryTest extends FeatureTestCase
         $this->assertTrue($actual->contains($event));
     }
 
+    public function testItRetrievesOnlyTodayLessonsFromUser(): void
+    {
+        // Arrange
+        $this->travelTo(CarbonImmutable::parse('2026-11-25 12:00:00'));
+        $user = User::factory()->create(['timezone' => 'UTC']);
+        $today = Event::factory()->create([
+            'user_id' => $user->id,
+            'starts_at' => '2026-11-25 10:00:00',
+            'ends_at' => '2026-11-25 11:00:00',
+        ]);
+        Event::factory()->create([
+            'user_id' => $user->id,
+            'starts_at' => '2026-11-24 10:00:00',
+            'ends_at' => '2026-11-24 11:00:00',
+        ]);
+        Event::factory()->create([
+            'user_id' => $user->id,
+            'starts_at' => '2026-11-26 10:00:00',
+            'ends_at' => '2026-11-26 11:00:00',
+        ]);
+
+        // Act
+        $actual = $this->eventRepository->getTodayLessonsFromUser($user);
+
+        // Assert
+        $this->assertSame([$today->id], $actual->pluck('id')->all());
+    }
+
+    public function testItUsesTheUserTimezoneToDefineToday(): void
+    {
+        // Arrange
+        $this->travelTo(CarbonImmutable::parse('2026-11-25 12:00:00'));
+        $user = User::factory()->create(['timezone' => 'Europe/Paris']);
+        $earlyParisMorning = Event::factory()->create([
+            'user_id' => $user->id,
+            'starts_at' => '2026-11-24 23:30:00',
+            'ends_at' => '2026-11-25 00:00:00',
+        ]);
+        Event::factory()->create([
+            'user_id' => $user->id,
+            'starts_at' => '2026-11-25 23:30:00',
+            'ends_at' => '2026-11-26 00:00:00',
+        ]);
+
+        // Act
+        $actual = $this->eventRepository->getTodayLessonsFromUser($user);
+
+        // Assert
+        $this->assertSame([$earlyParisMorning->id], $actual->pluck('id')->all());
+    }
+
+    public function testItDoesNotRetrieveTimeOffsAsTodayLessons(): void
+    {
+        // Arrange
+        $this->travelTo(CarbonImmutable::parse('2026-11-25 12:00:00'));
+        $user = User::factory()->create(['timezone' => 'UTC']);
+        Event::factory()->timeOff()->create([
+            'user_id' => $user->id,
+            'starts_at' => '2026-11-25 10:00:00',
+            'ends_at' => '2026-11-25 11:00:00',
+        ]);
+
+        // Act
+        $actual = $this->eventRepository->getTodayLessonsFromUser($user);
+
+        // Assert
+        $this->assertCount(0, $actual);
+    }
+
+    public function testItDoesNotRetrieveTodayLessonsFromAnotherUser(): void
+    {
+        // Arrange
+        $this->travelTo(CarbonImmutable::parse('2026-11-25 12:00:00'));
+        $user = User::factory()->create(['timezone' => 'UTC']);
+        Event::factory()->create([
+            'starts_at' => '2026-11-25 10:00:00',
+            'ends_at' => '2026-11-25 11:00:00',
+        ]);
+
+        // Act
+        $actual = $this->eventRepository->getTodayLessonsFromUser($user);
+
+        // Assert
+        $this->assertCount(0, $actual);
+    }
+
+    public function testItSortsTodayLessonsByStartTime(): void
+    {
+        // Arrange
+        $this->travelTo(CarbonImmutable::parse('2026-11-25 12:00:00'));
+        $user = User::factory()->create(['timezone' => 'UTC']);
+        $afternoon = Event::factory()->create([
+            'user_id' => $user->id,
+            'starts_at' => '2026-11-25 15:00:00',
+            'ends_at' => '2026-11-25 16:00:00',
+        ]);
+        $morning = Event::factory()->create([
+            'user_id' => $user->id,
+            'starts_at' => '2026-11-25 08:00:00',
+            'ends_at' => '2026-11-25 09:00:00',
+        ]);
+
+        // Act
+        $actual = $this->eventRepository->getTodayLessonsFromUser($user);
+
+        // Assert
+        $this->assertSame([$morning->id, $afternoon->id], $actual->pluck('id')->all());
+    }
+
     public function testItStoresTimeOffEventWithoutALesson(): void
     {
         // Arrange

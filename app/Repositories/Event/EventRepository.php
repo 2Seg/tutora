@@ -15,6 +15,8 @@ interface EventRepository
 {
     public function getFromUserBetween(User $user, CarbonImmutable $from, CarbonImmutable $to): Collection;
 
+    public function getTodayLessonsFromUser(User $user): Collection;
+
     public function storeForUser(User $user, CreateEventData $createEventData): void;
 
     public function update(Event $event, UpdateEventData $updateEventData): void;

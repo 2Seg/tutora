@@ -2,8 +2,8 @@ import { queryParams, type RouteQueryOptions, type RouteDefinition } from './../
 import students from './students'
 import calendar from './calendar'
 /**
-* @see \Inertia\Controller::__invoke
-* @see vendor/inertiajs/inertia-laravel/src/Controller.php:13
+* @see \App\Http\Controllers\Teacher\ShowDashboardController::__invoke
+* @see app/Http/Controllers/Teacher/ShowDashboardController.php:19
 * @route '/teacher'
 */
 export const dashboard = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -17,8 +17,8 @@ dashboard.definition = {
 } satisfies RouteDefinition<["get","head"]>
 
 /**
-* @see \Inertia\Controller::__invoke
-* @see vendor/inertiajs/inertia-laravel/src/Controller.php:13
+* @see \App\Http\Controllers\Teacher\ShowDashboardController::__invoke
+* @see app/Http/Controllers/Teacher/ShowDashboardController.php:19
 * @route '/teacher'
 */
 dashboard.url = (options?: RouteQueryOptions) => {
@@ -26,8 +26,8 @@ dashboard.url = (options?: RouteQueryOptions) => {
 }
 
 /**
-* @see \Inertia\Controller::__invoke
-* @see vendor/inertiajs/inertia-laravel/src/Controller.php:13
+* @see \App\Http\Controllers\Teacher\ShowDashboardController::__invoke
+* @see app/Http/Controllers/Teacher/ShowDashboardController.php:19
 * @route '/teacher'
 */
 dashboard.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -36,8 +36,8 @@ dashboard.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 })
 
 /**
-* @see \Inertia\Controller::__invoke
-* @see vendor/inertiajs/inertia-laravel/src/Controller.php:13
+* @see \App\Http\Controllers\Teacher\ShowDashboardController::__invoke
+* @see app/Http/Controllers/Teacher/ShowDashboardController.php:19
 * @route '/teacher'
 */
 dashboard.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({

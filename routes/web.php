@@ -11,6 +11,7 @@ use App\Http\Controllers\Teacher\Calendar\Events\PlanEventController;
 use App\Http\Controllers\Teacher\Calendar\Events\UpdateEventController;
 use App\Http\Controllers\Teacher\Calendar\ShowCalendarController;
 use App\Http\Controllers\Teacher\Calendar\UpdateAvailabilitiesController;
+use App\Http\Controllers\Teacher\ShowDashboardController;
 use App\Http\Controllers\Teacher\Student\CreateStudentController;
 use App\Http\Controllers\Teacher\Student\ListStudentsController;
 use App\Http\Controllers\Teacher\Student\UpdateStudentController;
@@ -27,7 +28,7 @@ $router->middleware('auth')->group(function (Router $router) {
     $router->post('/logout', LogoutController::class)->name('auth.logout');
 
     $router->prefix('teacher')->name('teacher.')->group(function (Router $router) {
-        $router->inertia('/', 'teacher/Dashboard')->name('dashboard');
+        $router->get('/', ShowDashboardController::class)->name('dashboard');
 
         $router->prefix('students')->name('students.')->group(function (Router $router) {
             $router->get('/', ListStudentsController::class)->name('index');
