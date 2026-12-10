@@ -67,7 +67,10 @@ useEventListener(window, 'keydown', (e) => {
                 <span class="text-sm text-muted-foreground capitalize">{{ formats.weekday.format(zonedNow) }}</span>
             </div>
 
-            <div ref="list" class="flex min-w-0 flex-col gap-3">
+            <div
+                ref="list"
+                class="-m-1.5 flex max-h-[calc(5*2.75rem+4*0.5rem+0.75rem)] min-w-0 flex-col gap-2 overflow-y-auto p-1.5"
+            >
                 <Event
                     v-for="lesson in zonedLessons"
                     :key="lesson.id"
@@ -75,7 +78,7 @@ useEventListener(window, 'keydown', (e) => {
                     :is-past="isPast(lesson)"
                     :is-selected="lesson.id === selectedLessonId"
                     :range="formatRange(lesson)"
-                    class="w-full py-3"
+                    class="h-11 w-full shrink-0"
                     is-compact
                     @click="selectedLessonId = lesson.id"
                 />
