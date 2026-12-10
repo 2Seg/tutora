@@ -11,17 +11,20 @@ const columnHelper = createColumnHelper<DataTableFeatures, Student>();
 export const studentColumns = columnHelper.columns([
     columnHelper.accessor((row) => `${row.firstName} ${row.lastName} ${row.email ?? ''}`, {
         id: 'student',
+        size: 250,
         header: 'Student',
         cell: ({ row }) => h(StudentCell, { student: row.original }),
     }),
     columnHelper.accessor((row) => row.nextLesson?.startsAt ?? '', {
         id: 'nextLesson',
+        size: 150,
         enableGlobalFilter: false,
         header: () => trans('students.table.columns.next_lesson'),
         cell: ({ row }) => h(NextLessonCell, { nextLesson: row.original.nextLesson }),
     }),
     columnHelper.accessor((row) => row.pastLessonsCount || '', {
         id: 'pastLessonsCount',
+        size: 100,
         enableGlobalFilter: false,
         header: () => trans('students.table.columns.lessons'),
     }),

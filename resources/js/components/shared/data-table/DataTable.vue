@@ -76,7 +76,7 @@ const to = computed(() => Math.min((pagination.value.pageIndex + 1) * pagination
         </div>
 
         <div class="flex min-h-112 flex-col rounded-2xl bg-card p-4">
-            <Table>
+            <Table class="table-fixed">
                 <TableHeader class="[&_tr]:border-0">
                     <TableRow
                         v-for="headerGroup in table.getHeaderGroups()"
@@ -86,7 +86,8 @@ const to = computed(() => Math.min((pagination.value.pageIndex + 1) * pagination
                         <TableHead
                             v-for="header in headerGroup.headers"
                             :key="header.id"
-                            class="h-auto px-3 pb-4 text-xs font-medium uppercase tracking-wider text-muted-foreground"
+                            :style="{ width: `${header.getSize()}px` }"
+                            class="h-auto px-3 pb-4 text-xs font-medium uppercase tracking-wider text-primary"
                         >
                             <FlexRender v-if="!header.isPlaceholder" :header="header" />
                         </TableHead>

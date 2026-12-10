@@ -9,8 +9,8 @@ const props = defineProps<{ student: Student }>();
     <div class="flex items-center gap-4">
         <UserAvatar :user="student" class="size-10" />
         <div class="min-w-0">
-            <p class="font-semibold leading-tight">{{ student.fullName }}</p>
-            <p class="text-sm text-muted-foreground">
+            <p class="truncate font-semibold leading-tight">{{ student.fullName }}</p>
+            <p class="truncate text-sm text-muted-foreground">
                 {{ student.email ? student.email : $t('students.card.no_email') }}
             </p>
         </div>
