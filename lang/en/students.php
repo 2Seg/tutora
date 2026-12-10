@@ -9,6 +9,7 @@ return [
     'table' => [
         'title' => 'Students',
         'columns' => [
+            'student' => 'Student',
             'next_lesson' => 'Next lesson',
             'lessons' => 'Lessons',
         ],

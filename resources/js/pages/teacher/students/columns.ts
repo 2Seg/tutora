@@ -12,7 +12,7 @@ export const studentColumns = columnHelper.columns([
     columnHelper.accessor((row) => `${row.firstName} ${row.lastName} ${row.email ?? ''}`, {
         id: 'student',
         size: 250,
-        header: 'Student',
+        header: () => trans('students.table.columns.student'),
         cell: ({ row }) => h(StudentCell, { student: row.original }),
     }),
     columnHelper.accessor((row) => row.nextLesson?.startsAt ?? '', {
