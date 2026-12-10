@@ -13,6 +13,7 @@ use App\Http\Controllers\Teacher\Calendar\ShowCalendarController;
 use App\Http\Controllers\Teacher\Calendar\UpdateAvailabilitiesController;
 use App\Http\Controllers\Teacher\Student\CreateStudentController;
 use App\Http\Controllers\Teacher\Student\ListStudentsController;
+use App\Http\Controllers\Teacher\Student\UpdateStudentController;
 use Illuminate\Routing\Router;
 
 /** @var Router $router */
@@ -31,6 +32,7 @@ $router->middleware('auth')->group(function (Router $router) {
         $router->prefix('students')->name('students.')->group(function (Router $router) {
             $router->get('/', ListStudentsController::class)->name('index');
             $router->post('/', CreateStudentController::class)->name('store');
+            $router->patch('/{student}', UpdateStudentController::class)->name('update');
         });
 
         $router->prefix('calendar')->name('calendar.')->group(function (Router $router) {

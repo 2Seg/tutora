@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Repositories\Student;
 
-use App\Data\Student\CreateStudentData;
+use App\Data\Student\StudentData;
 use App\Enums\LessonStatus;
 use App\Models\Event;
 use App\Models\Lesson;
@@ -100,10 +100,10 @@ final class EloquentStudentRepositoryTest extends FeatureTestCase
     {
         // Arrange
         $user = User::factory()->create();
-        $createStudentData = new CreateStudentData('john@doe.com', 'John', 'Doe', '+33612345678', 'Europe/Paris');
+        $studentData = new StudentData('john@doe.com', 'John', 'Doe', '+33612345678', 'Europe/Paris');
 
         // Act
-        $this->studentRepository->storeForUser($user, $createStudentData);
+        $this->studentRepository->storeForUser($user, $studentData);
 
         // Assert
         $this->assertDatabaseHas('students', [
@@ -120,16 +120,53 @@ final class EloquentStudentRepositoryTest extends FeatureTestCase
     {
         // Arrange
         $user = User::factory()->create();
-        $createStudentData = new CreateStudentData(null, 'John', 'Doe', '+33612345678', 'Europe/Paris');
+        $studentData = new StudentData(null, 'John', 'Doe', '+33612345678', 'Europe/Paris');
 
         // Act
-        $this->studentRepository->storeForUser($user, $createStudentData);
+        $this->studentRepository->storeForUser($user, $studentData);
 
         // Assert
         $this->assertDatabaseHas('students', [
             'user_id' => $user->id,
             'email' => null,
             'first_name' => 'John',
+        ]);
+    }
+
+    public function testItUpdatesStudent(): void
+    {
+        // Arrange
+        $student = Student::factory()->create();
+        $studentData = new StudentData('jane@doe.com', 'Jane', 'Smith', '+447700900123', 'Europe/London');
+
+        // Act
+        $this->studentRepository->update($student, $studentData);
+
+        // Assert
+        $this->assertDatabaseHas('students', [
+            'id' => $student->id,
+            'user_id' => $student->user_id,
+            'email' => 'jane@doe.com',
+            'first_name' => 'Jane',
+            'last_name' => 'Smith',
+            'phone' => '+447700900123',
+            'timezone' => 'Europe/London',
+        ]);
+    }
+
+    public function testItUpdatesStudentWithoutEmail(): void
+    {
+        // Arrange
+        $student = Student::factory()->create(['email' => 'john@doe.com']);
+        $studentData = new StudentData(null, 'John', 'Doe', '+33612345678', 'Europe/Paris');
+
+        // Act
+        $this->studentRepository->update($student, $studentData);
+
+        // Assert
+        $this->assertDatabaseHas('students', [
+            'id' => $student->id,
+            'email' => null,
         ]);
     }
 

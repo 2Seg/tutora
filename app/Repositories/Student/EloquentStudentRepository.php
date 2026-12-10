@@ -4,7 +4,8 @@ declare(strict_types=1);
 
 namespace App\Repositories\Student;
 
-use App\Data\Student\CreateStudentData;
+use App\Data\Student\StudentData;
+use App\Models\Student;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Collection;
 
@@ -20,14 +21,25 @@ final readonly class EloquentStudentRepository implements StudentRepository
         return $user->students()->whereKey($studentId)->exists();
     }
 
-    public function storeForUser(User $user, CreateStudentData $createStudentData): void
+    public function storeForUser(User $user, StudentData $studentData): void
     {
         $user->students()->create([
-            'email' => $createStudentData->email,
-            'first_name' => $createStudentData->firstName,
-            'last_name' => $createStudentData->lastName,
-            'phone' => $createStudentData->phone,
-            'timezone' => $createStudentData->timezone,
+            'email' => $studentData->email,
+            'first_name' => $studentData->firstName,
+            'last_name' => $studentData->lastName,
+            'phone' => $studentData->phone,
+            'timezone' => $studentData->timezone,
+        ]);
+    }
+
+    public function update(Student $student, StudentData $studentData): void
+    {
+        $student->update([
+            'email' => $studentData->email,
+            'first_name' => $studentData->firstName,
+            'last_name' => $studentData->lastName,
+            'phone' => $studentData->phone,
+            'timezone' => $studentData->timezone,
         ]);
     }
 }
