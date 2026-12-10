@@ -44,8 +44,10 @@ watch(selectedStudentId, (studentId) =>
 
         <aside v-if="selectedStudent">
             <StudentCard
+                :key="selectedStudent.id"
                 class="h-full"
                 :student="selectedStudent"
+                :timezones="props.timezones"
                 @click.stop
             />
         </aside>

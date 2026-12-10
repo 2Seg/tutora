@@ -16,6 +16,7 @@ return [
         'next_lesson' => 'Next lesson',
         'view_calendar' => 'View in calendar',
         'no_next_lesson' => 'No upcoming lesson',
+        'edit' => 'Edit',
     ],
 
     'form' => [
@@ -45,6 +46,10 @@ return [
         'trigger' => 'Add',
         'title' => 'New student',
         'toast' => ['created' => 'Student created'],
+    ],
+
+    'edit' => [
+        'toast' => ['updated' => 'Student updated'],
     ],
 
 ];

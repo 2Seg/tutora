@@ -10,13 +10,17 @@ import ItemMedia from '@/components/ui/item/ItemMedia.vue';
 
 import { Link, usePage } from '@inertiajs/vue3';
 import { getActiveLanguage } from 'laravel-vue-i18n';
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 import { formatEventSchedule } from '@/lib/calendar-event';
 import { toDate, toWallClock } from '@/lib/calendar-utils';
 import { show } from '@/routes/teacher/calendar';
 import StatusBadge from '@/components/shared/calendar/StatusBadge.vue';
+import EditStudentForm from '@/components/student/EditStudentForm.vue';
+import { ButtonGroup } from '@/components/ui/button-group';
+import { SquarePen } from '@lucide/vue';
 
-const props = defineProps<{ student: Student }>();
+const props = defineProps<{ student: Student; timezones: string[] }>();
+const isEditing = ref(false);
 const timezone = usePage().props.auth.user.timezone;
 const nextLesson = computed(() => props.student.nextLesson ?? null);
 
@@ -45,7 +49,20 @@ const calendarUrl = computed(
 </script>
 
 <template>
-    <Card class="gap-4 border-0 bg-secondary shadow-none min-h-full">
+    <Card class="relative gap-4 border-0 bg-secondary shadow-none min-h-full">
+        <ButtonGroup class="absolute top-4 right-4">
+            <Button
+                v-if="!isEditing"
+                :aria-label="$t('students.card.edit')"
+                :title="$t('students.card.edit')"
+                size="icon-sm"
+                variant="warning-ghost"
+                @click="isEditing = true"
+            >
+                <SquarePen />
+            </Button>
+        </ButtonGroup>
+
         <CardHeader class="flex flex-row items-center gap-4">
             <UserAvatar :user="student as User" class="size-16" />
             <h1>{{ student.fullName }}</h1>
@@ -53,7 +70,13 @@ const calendarUrl = computed(
 
         <CardContent class="flex flex-col gap-4">
             <Item class="flex flex-col items-start bg-primary-foreground">
-                <ItemContent class="gap-4">
+                <EditStudentForm
+                    v-if="isEditing"
+                    :student="student"
+                    :timezones="timezones"
+                    @done="isEditing = false"
+                />
+                <ItemContent v-else class="gap-4">
                     <div>
                         <p class="text-xs uppercase text-muted-foreground">
                             {{ $t('students.card.email') }}
