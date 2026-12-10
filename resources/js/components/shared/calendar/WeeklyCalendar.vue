@@ -210,8 +210,34 @@ function onBodyPointerDown(e: PointerEvent) {
     timeOffMove.onPointerDown(e);
 }
 
+function scrollToDefaultHour() {
+    if (scroller.value && body.value) scroller.value.scrollTop = (body.value.offsetHeight / 24) * 7;
+}
+
+function scrollToSelectedEvent(): boolean {
+    const selectedElement = body.value?.querySelector<HTMLElement>(`[data-event-id="${selectedEventId.value}"]`);
+    if (!scroller.value || !selectedElement) return false;
+
+    const scrollerRect = scroller.value.getBoundingClientRect();
+    const eventRect = selectedElement.getBoundingClientRect();
+    scroller.value.scrollTo({
+        top:
+            scroller.value.scrollTop +
+            eventRect.top -
+            scrollerRect.top -
+            (scroller.value.clientHeight - eventRect.height) / 2,
+        left:
+            scroller.value.scrollLeft +
+            eventRect.left -
+            scrollerRect.left -
+            (scroller.value.clientWidth - eventRect.width) / 2,
+    });
+    return true;
+}
+
 onMounted(() => {
-    if (scroller.value && body.value) scroller.value.scrollTop = (body.value.offsetHeight / 24) * 7;});
+    if (selectedEventId.value === null || !scrollToSelectedEvent()) scrollToDefaultHour();
+});
 </script>
 
 <template>
