@@ -1,0 +1,5 @@
+{
+  "env": {
+    "FULL_TEST_SUITE_COMMAND": "./vendor/bin/sail artisan test && ./vendor/bin/sail npm test"
+  }
+}
