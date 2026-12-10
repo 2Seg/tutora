@@ -4,7 +4,7 @@ import { getActiveLanguage } from 'laravel-vue-i18n';
 import { computed, ref } from 'vue';
 import Event from '@/components/shared/calendar/Event.vue';
 import EventPopover from '@/components/shared/calendar/EventPopover.vue';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardAction, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { CALENDAR_TIME_ZONE, toDate, toWallClock } from '@/lib/calendar-utils';
 import type { Lesson } from '@/types/calendar';
 
@@ -59,6 +59,9 @@ useEventListener(window, 'keydown', (e) => {
     <Card>
         <CardHeader>
             <CardTitle>{{ $t('dashboard.today_lessons.title') }}</CardTitle>
+            <CardAction v-if="zonedLessons.length" class="text-2xl leading-none font-bold text-primary">
+                {{ zonedLessons.length }}
+            </CardAction>
         </CardHeader>
 
         <CardContent class="grid grid-cols-[auto_1fr] gap-6">
