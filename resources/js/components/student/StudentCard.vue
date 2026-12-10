@@ -49,23 +49,22 @@ const calendarUrl = computed(
 </script>
 
 <template>
-    <Card class="relative gap-4 border-0 bg-secondary shadow-none min-h-full">
-        <ButtonGroup class="absolute top-4 right-4">
-            <Button
-                v-if="!isEditing"
-                :aria-label="$t('students.card.edit')"
-                :title="$t('students.card.edit')"
-                size="icon-sm"
-                variant="warning-ghost"
-                @click="isEditing = true"
-            >
-                <SquarePen />
-            </Button>
-        </ButtonGroup>
-
+    <Card class="gap-4 border-0 bg-secondary shadow-none min-h-full">
         <CardHeader class="flex flex-row items-center gap-4">
-            <UserAvatar :user="student as User" class="size-16" />
-            <h1>{{ student.fullName }}</h1>
+            <UserAvatar :user="student as User" class="size-16 shrink-0" />
+            <h1 class="min-w-0 flex-1 break-words">{{ student.fullName }}</h1>
+            <ButtonGroup class="self-start">
+                <Button
+                    v-if="!isEditing"
+                    :aria-label="$t('students.card.edit')"
+                    :title="$t('students.card.edit')"
+                    size="icon-sm"
+                    variant="warning-ghost"
+                    @click="isEditing = true"
+                >
+                    <SquarePen />
+                </Button>
+            </ButtonGroup>
         </CardHeader>
 
         <CardContent class="flex flex-col gap-4">
