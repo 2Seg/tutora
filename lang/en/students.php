@@ -16,11 +16,10 @@ return [
         'next_lesson' => 'Next lesson',
         'view_calendar' => 'View in calendar',
         'no_next_lesson' => 'No upcoming lesson',
+        'edit' => 'Edit',
     ],
 
-    'create' => [
-        'trigger' => 'Add',
-        'title' => 'New student',
+    'form' => [
         'fields' => [
             'first_name' => 'First name',
             'last_name' => 'Last name',
@@ -41,7 +40,16 @@ return [
         'optional' => '(optional)',
         'cancel' => 'Cancel',
         'save' => 'Save',
+    ],
+
+    'create' => [
+        'trigger' => 'Add',
+        'title' => 'New student',
         'toast' => ['created' => 'Student created'],
+    ],
+
+    'edit' => [
+        'toast' => ['updated' => 'Student updated'],
     ],
 
 ];

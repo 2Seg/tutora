@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Requests;
 
-use App\Data\Student\CreateStudentData;
+use App\Data\Student\StudentData;
 use Illuminate\Foundation\Http\FormRequest;
 
 final class CreateStudentRequest extends FormRequest
@@ -20,11 +20,11 @@ final class CreateStudentRequest extends FormRequest
         ];
     }
 
-    public function toStudentData(): CreateStudentData
+    public function toStudentData(): StudentData
     {
         $attributes = $this->validated();
 
-        return new CreateStudentData(
+        return new StudentData(
             $attributes['email'] ?? null,
             $attributes['first_name'],
             $attributes['last_name'],
