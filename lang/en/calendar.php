@@ -74,6 +74,7 @@ return [
             'save' => 'Save',
             'close' => 'Close',
             'join_meeting' => 'Join meeting',
+            'open_in_calendar' => 'Open in calendar',
         ],
     ],
 ];

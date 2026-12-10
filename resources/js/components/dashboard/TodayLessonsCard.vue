@@ -95,6 +95,7 @@ useEventListener(window, 'keydown', (e) => {
         :event="selectedLesson"
         :is-moving="false"
         :timezone="props.timezone"
+        show-calendar-link
         @close="selectedLessonId = null"
     />
 </template>
