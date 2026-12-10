@@ -37,4 +37,11 @@ final class Student extends Model
             ->whereNot('lessons.status', LessonStatus::Cancelled)
             ->oldest('events.starts_at');
     }
+
+    public function pastLessons(): HasMany
+    {
+        return $this->hasMany(Lesson::class)
+            ->where('status', LessonStatus::Planned)
+            ->whereRelation('event', 'ends_at', '<', now());
+    }
 }

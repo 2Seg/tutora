@@ -229,6 +229,78 @@ final class EloquentStudentRepositoryTest extends FeatureTestCase
         $this->assertNull($actual->firstWhere('id', $student->id)->nextLesson);
     }
 
+    public function testItCountsPastPlannedLessons(): void
+    {
+        // Arrange
+        $user = User::factory()->create();
+        $student = Student::factory()->create(['user_id' => $user->id]);
+        $this->createLesson($user, $student, now()->subDays(2), LessonStatus::Planned);
+        $this->createLesson($user, $student, now()->subDay(), LessonStatus::Planned);
+
+        // Act
+        $actual = $this->studentRepository->getAllFromUser($user);
+
+        // Assert
+        $this->assertSame(2, $actual->first()->past_lessons_count);
+    }
+
+    public function testItIgnoresRequestedLessonsForPastLessonsCount(): void
+    {
+        // Arrange
+        $user = User::factory()->create();
+        $student = Student::factory()->create(['user_id' => $user->id]);
+        $this->createLesson($user, $student, now()->subDay(), LessonStatus::Requested);
+
+        // Act
+        $actual = $this->studentRepository->getAllFromUser($user);
+
+        // Assert
+        $this->assertSame(0, $actual->first()->past_lessons_count);
+    }
+
+    public function testItIgnoresCancelledLessonsForPastLessonsCount(): void
+    {
+        // Arrange
+        $user = User::factory()->create();
+        $student = Student::factory()->create(['user_id' => $user->id]);
+        $this->createLesson($user, $student, now()->subDay(), LessonStatus::Cancelled);
+
+        // Act
+        $actual = $this->studentRepository->getAllFromUser($user);
+
+        // Assert
+        $this->assertSame(0, $actual->first()->past_lessons_count);
+    }
+
+    public function testItIgnoresUpcomingLessonsForPastLessonsCount(): void
+    {
+        // Arrange
+        $user = User::factory()->create();
+        $student = Student::factory()->create(['user_id' => $user->id]);
+        $this->createLesson($user, $student, now()->addDay(), LessonStatus::Planned);
+
+        // Act
+        $actual = $this->studentRepository->getAllFromUser($user);
+
+        // Assert
+        $this->assertSame(0, $actual->first()->past_lessons_count);
+    }
+
+    public function testItIgnoresAnotherStudentLessonsForPastLessonsCount(): void
+    {
+        // Arrange
+        $user = User::factory()->create();
+        $student = Student::factory()->create(['user_id' => $user->id, 'updated_at' => now()]);
+        $anotherStudent = Student::factory()->create(['user_id' => $user->id, 'updated_at' => now()->subDay()]);
+        $this->createLesson($user, $anotherStudent, now()->subDay(), LessonStatus::Planned);
+
+        // Act
+        $actual = $this->studentRepository->getAllFromUser($user);
+
+        // Assert
+        $this->assertSame(0, $actual->firstWhere('id', $student->id)->past_lessons_count);
+    }
+
     private function createLesson(User $user, Student $student, CarbonInterface $startsAt, LessonStatus $status): Event
     {
         $event = Event::factory()->withoutAfterCreating()->create([

@@ -183,6 +183,18 @@ final class StudentResourceTest extends UnitTestCase
         $this->assertSame('2000-01-01T00:00:00+00:00', $actual['updatedAt']);
     }
 
+    public function testItSerializesPastLessonsCountWhenCounted(): void
+    {
+        // Arrange
+        $this->student->past_lessons_count = 3;
+
+        // Act
+        $actual = (new StudentResource($this->student))->resolve($this->request);
+
+        // Assert
+        $this->assertSame(3, $actual['pastLessonsCount']);
+    }
+
     public function testItSerializesOnlySpecificFields(): void
     {
         // Arrange

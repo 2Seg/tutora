@@ -24,6 +24,7 @@ final class StudentResource extends JsonResource
             'timezone' => $this->timezone,
             'createdAt' => $this->created_at?->toIso8601String(),
             'updatedAt' => $this->updated_at?->toIso8601String(),
+            'pastLessonsCount' => $this->whenCounted('pastLessons'),
             'nextLesson' => $this->whenLoaded('nextLesson', fn() => [
                 'id' => $this->nextLesson->id,
                 'title' => $this->nextLesson->lesson->title,
