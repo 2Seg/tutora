@@ -6,6 +6,7 @@ namespace App\Repositories\Event;
 
 use App\Data\Event\CreateEventData;
 use App\Data\Event\UpdateEventData;
+use App\Enums\EventType;
 use App\Enums\LessonStatus;
 use App\Models\Event;
 use App\Models\User;
@@ -19,6 +20,18 @@ final class EloquentEventRepository implements EventRepository
         return $user->events()
             ->where('starts_at', '<', $to->utc())
             ->where('ends_at', '>', $from->utc())
+            ->get();
+    }
+
+    public function getTodayLessonsFromUser(User $user): Collection
+    {
+        $today = CarbonImmutable::now($user->timezone)->startOfDay();
+
+        return $user->events()
+            ->where('type', EventType::Lesson)
+            ->where('starts_at', '<', $today->addDay()->utc())
+            ->where('ends_at', '>', $today->utc())
+            ->orderBy('starts_at')
             ->get();
     }
 

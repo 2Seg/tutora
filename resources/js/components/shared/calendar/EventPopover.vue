@@ -17,6 +17,7 @@ const props = defineProps<{
     students?: StudentSummary[];
     isMoving: boolean;
     timezone: string;
+    showCalendarLink?: boolean;
 }>();
 
 const emit = defineEmits<{
@@ -109,6 +110,7 @@ const sheetTitle = computed(() => {
                 v-model:is-editing="isEditing"
                 :is-deletable="isDeletable"
                 :is-editable="isEditable"
+                :show-calendar-link="props.showCalendarLink"
                 :shown="shown"
                 :students="props.students"
                 :timezone="props.timezone"
@@ -137,6 +139,7 @@ const sheetTitle = computed(() => {
                 v-model:is-editing="isEditing"
                 :is-deletable="isDeletable"
                 :is-editable="isEditable"
+                :show-calendar-link="props.showCalendarLink"
                 :shown="shown"
                 :students="props.students"
                 :timezone="props.timezone"

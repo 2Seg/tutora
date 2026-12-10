@@ -1,5 +1,6 @@
 <script lang="ts" setup>
-import { SquarePen, Trash2, X } from '@lucide/vue';
+import { Link } from '@inertiajs/vue3';
+import { CalendarDays, SquarePen, Trash2, X } from '@lucide/vue';
 import { Button } from '@/components/ui/button';
 import { ButtonGroup } from '@/components/ui/button-group';
 import ConfirmDialog from '@/components/shared/ConfirmDialog.vue';
@@ -7,6 +8,8 @@ import DraftForm from '@/components/shared/calendar/event-popover/DraftForm.vue'
 import LessonDetails from '@/components/shared/calendar/event-popover/LessonDetails.vue';
 import TimeOffDetails from '@/components/shared/calendar/event-popover/TimeOffDetails.vue';
 import TimeOffForm from '@/components/shared/calendar/event-popover/TimeOffForm.vue';
+import { toDate } from '@/lib/calendar-utils';
+import { show } from '@/routes/teacher/calendar';
 import { deleteMethod } from '@/routes/teacher/calendar/events';
 import type { DraftUpdate, ShownEvent, SlotSelection, TimeOff } from '@/types/calendar';
 import { StudentSummary } from '@/types/Student';
@@ -17,6 +20,7 @@ const props = defineProps<{
     timezone: string;
     isEditable: boolean;
     isDeletable: boolean;
+    showCalendarLink?: boolean;
 }>();
 
 const emit = defineEmits<{
@@ -63,6 +67,27 @@ function previewTimeOff(timeOff: TimeOff, slot: SlotSelection) {
                 <SquarePen />
             </Button>
         </ButtonGroup>
+        <Button
+            v-if="showCalendarLink && props.shown.kind !== 'draft'"
+            :aria-label="$t('calendar.event.popover.open_in_calendar')"
+            :title="$t('calendar.event.popover.open_in_calendar')"
+            as-child
+            size="icon-sm"
+            variant="ghost"
+        >
+            <Link
+                :href="
+                    show({
+                        query: {
+                            week: toDate(props.shown.event.startsAt).toISOString().slice(0, 10),
+                            event: props.shown.event.id,
+                        },
+                    })
+                "
+            >
+                <CalendarDays />
+            </Link>
+        </Button>
         <Button
             :aria-label="$t('calendar.event.popover.close')"
             :title="$t('calendar.event.popover.close')"
