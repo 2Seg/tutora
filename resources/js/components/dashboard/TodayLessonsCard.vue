@@ -78,7 +78,7 @@ useEventListener(window, 'keydown', (e) => {
                     :is-past="isPast(lesson)"
                     :is-selected="lesson.id === selectedLessonId"
                     :range="formatRange(lesson)"
-                    class="h-11 w-full shrink-0"
+                    class="h-11 w-full shrink-0 scale-100!"
                     is-compact
                     @click="selectedLessonId = lesson.id"
                 />
