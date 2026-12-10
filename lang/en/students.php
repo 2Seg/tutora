@@ -18,9 +18,7 @@ return [
         'no_next_lesson' => 'No upcoming lesson',
     ],
 
-    'create' => [
-        'trigger' => 'Add',
-        'title' => 'New student',
+    'form' => [
         'fields' => [
             'first_name' => 'First name',
             'last_name' => 'Last name',
@@ -41,6 +39,11 @@ return [
         'optional' => '(optional)',
         'cancel' => 'Cancel',
         'save' => 'Save',
+    ],
+
+    'create' => [
+        'trigger' => 'Add',
+        'title' => 'New student',
         'toast' => ['created' => 'Student created'],
     ],
 
