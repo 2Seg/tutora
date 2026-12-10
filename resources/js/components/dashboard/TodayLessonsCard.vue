@@ -62,7 +62,7 @@ useEventListener(window, 'keydown', (e) => {
         </CardHeader>
 
         <CardContent class="grid grid-cols-[auto_1fr] gap-6">
-            <div class="flex flex-col">
+            <div class="flex flex-col justify-center items-center">
                 <span class="text-2xl font-semibold">{{ zonedNow.getUTCDate() }}</span>
                 <span class="text-sm text-muted-foreground capitalize">{{ formats.weekday.format(zonedNow) }}</span>
             </div>
