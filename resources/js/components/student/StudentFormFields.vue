@@ -70,7 +70,7 @@ const textFields = [
                     <ChevronDown class="size-4 shrink-0 opacity-50" />
                 </ComboboxTrigger>
             </ComboboxAnchor>
-            <ComboboxList align="start" class="w-(--reka-combobox-trigger-width)">
+            <ComboboxList align="start" class="w-(--reka-combobox-trigger-width)" @click.stop>
                 <ComboboxInput :placeholder="trans('students.form.timezone.search')" />
                 <ComboboxEmpty>{{ trans('students.form.timezone.empty') }}</ComboboxEmpty>
                 <ComboboxViewport class="max-h-50">
