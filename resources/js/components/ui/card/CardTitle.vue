@@ -8,10 +8,10 @@ const props = defineProps<{
 </script>
 
 <template>
-    <h3
+    <h2
         data-slot="card-title"
-        :class="cn('leading-none font-semibold', props.class)"
+        :class="cn('leading-none', props.class)"
     >
         <slot />
-    </h3>
+    </h2>
 </template>
