@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
     formatDuration,
     formatEventSchedule,
+    formatShortDateTime,
     getDefaultTitle,
     getEventAppearance,
     getEventDescription,
@@ -150,6 +151,18 @@ describe('calendar-event', () => {
 
         expect(day).toBe('Thursday 29 October');
         expect(timeRange).toMatch(/^08:30\s*–\s*09:20$/);
+    });
+
+    it('formats a short date time in the calendar time zone', () => {
+        expect(formatShortDateTime('2026-10-14T16:00:00Z')).toBe('Wed 14 Oct · 16:00');
+    });
+
+    it('formats a short date time given as a date', () => {
+        expect(formatShortDateTime(new Date('2026-10-14T09:05:00Z'))).toBe('Wed 14 Oct · 09:05');
+    });
+
+    it('formats a short date time in the given timezone', () => {
+        expect(formatShortDateTime('2026-10-14T23:30:00Z', 'Asia/Tokyo')).toBe('Thu 15 Oct · 08:30');
     });
 
     it.each([

@@ -67,3 +67,21 @@ export const formatEventSchedule = (
         duration: formatDuration(Math.round((end.getTime() - start.getTime()) / 60_000)),
     };
 };
+
+export const formatShortDateTime = (date: string | Date, timezone: string = CALENDAR_TIME_ZONE) => {
+    const locale = getActiveLanguage().replace('_', '-');
+    const { weekday, day, month, hour, minute } = Object.fromEntries(
+        new Intl.DateTimeFormat(locale, {
+            weekday: 'short',
+            day: 'numeric',
+            month: 'short',
+            hour: '2-digit',
+            minute: '2-digit',
+            hourCycle: 'h23',
+            timeZone: timezone,
+        })
+            .formatToParts(toDate(date))
+            .map(({ type, value }) => [type, value]),
+    );
+    return `${weekday} ${day} ${month} · ${hour}:${minute}`;
+};
