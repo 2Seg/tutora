@@ -6,7 +6,14 @@ return [
 
     'search' => ['placeholder' => 'Search by name or email...'],
 
-    'table' => ['title' => 'Students'],
+    'table' => [
+        'title' => 'Students',
+        'columns' => [
+            'student' => 'Student',
+            'next_lesson' => 'Next lesson',
+            'lessons' => 'Lessons',
+        ],
+    ],
 
     'card' => [
         'email' => 'Email',

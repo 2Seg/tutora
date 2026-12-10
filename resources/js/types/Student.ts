@@ -19,6 +19,7 @@ export interface Student {
     timezone: string;
     createdAt: string;
     updatedAt: string;
+    pastLessonsCount?: number;
     nextLesson?: NextLesson | null;
 }
 
