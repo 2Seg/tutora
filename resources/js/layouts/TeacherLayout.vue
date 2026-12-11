@@ -15,13 +15,12 @@ const { current } = useUserNavigation();
     <Head :title="current?.label" />
     <div class="flex min-h-dvh flex-col lg:h-dvh">
         <header class="flex items-center justify-between gap-4 px-4 pt-3 pb-1 sm:px-6">
-            <AppLogo :href="dashboard()" />
+            <div class="flex gap-8">
+                <AppLogo :href="dashboard()" />
+                <UserNavigationMenu></UserNavigationMenu>
+            </div>
             <ProfileMenu></ProfileMenu>
         </header>
-
-        <div class="px-4 py-2 sm:px-6">
-            <UserNavigationMenu></UserNavigationMenu>
-        </div>
 
         <section v-if="current" class="px-2 py-2">
             <MainHeader :description="current.description" :title="current.title" />
