@@ -20,6 +20,7 @@ use Illuminate\Routing\Router;
 /** @var Router $router */
 
 $router->inertia('/', 'public/Home')->name('home');
+$router->inertia('/privacy', 'public/Privacy')->name('privacy');
 
 $router->middleware('guest')->name('auth.')->group(function (Router $router) {
     $router->inertia('/login', 'auth/Login')->name('show');

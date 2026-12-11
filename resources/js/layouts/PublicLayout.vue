@@ -1,5 +1,7 @@
 <script lang="ts" setup>
+import { Link } from '@inertiajs/vue3';
 import AppLogo from '@/components/shared/AppLogo.vue';
+import { privacy } from '@/routes';
 </script>
 
 <template>
@@ -14,6 +16,7 @@ import AppLogo from '@/components/shared/AppLogo.vue';
 
         <footer class="flex flex-wrap items-center justify-center gap-4 px-4 py-6 text-sm text-muted-foreground sm:px-6">
             <span>© {{ new Date().getFullYear() }} Tutora</span>
+            <Link :href="privacy()" class="hover:text-foreground hover:underline">{{ $t('privacy.footer_link') }}</Link>
         </footer>
     </div>
 </template>
