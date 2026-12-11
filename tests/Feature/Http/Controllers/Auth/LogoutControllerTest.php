@@ -18,7 +18,7 @@ final class LogoutControllerTest extends FeatureTestCase
         $actual->assertRedirect('/login');
     }
 
-    public function testItRedirectsAuthenticatedUserToLoginOnLogout(): void
+    public function testItRedirectsAuthenticatedUserToHomeOnLogout(): void
     {
         // Arrange
         $user = User::factory()->create();
@@ -27,7 +27,7 @@ final class LogoutControllerTest extends FeatureTestCase
         $actual = $this->actingAs($user)->post('/logout');
 
         // Assert
-        $actual->assertRedirect('/login');
+        $actual->assertRedirect('/');
     }
 
     public function testItLogsAuthenticatedUserOut(): void

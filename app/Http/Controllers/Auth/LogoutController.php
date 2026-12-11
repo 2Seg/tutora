@@ -19,6 +19,6 @@ final readonly class LogoutController
     {
         $this->logoutUser->handle();
 
-        return $this->redirector->to('/login');
+        return $this->redirector->to('/');
     }
 }
