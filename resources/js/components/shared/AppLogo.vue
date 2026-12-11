@@ -1,9 +1,13 @@
 <script setup lang="ts">
+import type { RouteDefinition } from '@/wayfinder';
 import { Link } from '@inertiajs/vue3';
+import { home } from '@/routes';
+
+const { href = home() } = defineProps<{ href?: RouteDefinition<'get'> }>();
 </script>
 
 <template>
-    <Link>
+    <Link :href="href">
         <svg
             class="h-10 w-auto"
             xmlns="http://www.w3.org/2000/svg"
