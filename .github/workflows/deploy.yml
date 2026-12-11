@@ -1,0 +1,143 @@
+name: Deploy
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Branch or tag (main or 0.2.0)
+        required: true
+        default: main
+      rollback:
+        description: Rollback
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  check-tests:
+    if: ${{ !inputs.rollback }}
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+    outputs:
+      sha: ${{ steps.green.outputs.sha }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REF: ${{ inputs.ref }}
+    steps:
+      - name: Require a green Tests run on this commit
+        id: green
+        run: |
+          sha=$(gh api "repos/$GITHUB_REPOSITORY/commits/$REF" --jq .sha)
+          green=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/tests.yml/runs?head_sha=$sha&event=push&status=success" --jq .total_count)
+          if [ "$green" -eq 0 ]; then
+            echo "::error::No successful Tests run on main for $sha. Wait for it to finish or fix the tests, then deploy again."
+            exit 1
+          fi
+          echo "Tests passed on $sha"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+
+  deploy:
+    needs: check-tests
+    if: ${{ !cancelled() && (needs.check-tests.result == 'success' || needs.check-tests.result == 'skipped') }}
+    runs-on: ubuntu-latest
+    env:
+      IMAGE: ghcr.io/${{ github.repository_owner }}/tutora
+      REF: ${{ inputs.ref }}
+      COOLIFY_URL: ${{ secrets.COOLIFY_URL }}
+      COOLIFY_TOKEN: ${{ secrets.COOLIFY_TOKEN }}
+      COOLIFY_APP_UUID: ${{ secrets.COOLIFY_APP_UUID }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.check-tests.outputs.sha || inputs.ref }}
+          fetch-depth: 0
+
+      - name: Resolve image tag
+        id: image
+        run: |
+          if git rev-parse --verify --quiet "refs/tags/$REF" >/dev/null; then
+            tag="$REF"
+          else
+            tag="sha-$(git rev-parse --short=7 HEAD)"
+          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Check if image already exists
+        id: existing
+        run: |
+          if docker manifest inspect "$IMAGE:${{ steps.image.outputs.tag }}" >/dev/null 2>&1; then
+            echo "found=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Fail if rollback image is missing
+        if: inputs.rollback && steps.existing.outputs.found != 'true'
+        run: |
+          echo "::error::No image $IMAGE:${{ steps.image.outputs.tag }} in GHCR to roll back to"
+          exit 1
+
+      - if: steps.existing.outputs.found != 'true'
+        uses: docker/setup-buildx-action@v4
+
+      - if: steps.existing.outputs.found != 'true'
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          platforms: linux/amd64
+          push: true
+          tags: ${{ env.IMAGE }}:${{ steps.image.outputs.tag }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Point Coolify at the image tag
+        run: |
+          curl --fail-with-body -sS -X PATCH "$COOLIFY_URL/api/v1/applications/$COOLIFY_APP_UUID" \
+            -H "Authorization: Bearer $COOLIFY_TOKEN" \
+            -H "Content-Type: application/json" \
+            -d "{\"docker_registry_image_tag\": \"${{ steps.image.outputs.tag }}\"}"
+
+      - name: Trigger Coolify deploy
+        id: coolify
+        run: |
+          response=$(curl --fail-with-body -sS -X POST "$COOLIFY_URL/api/v1/deploy?uuid=$COOLIFY_APP_UUID&force=false" \
+            -H "Authorization: Bearer $COOLIFY_TOKEN")
+          echo "$response"
+          deployment_uuid=$(jq -r '.deployments[0].deployment_uuid // empty' <<<"$response")
+          if [ -z "$deployment_uuid" ]; then
+            echo "::error::Coolify did not return a deployment id"
+            exit 1
+          fi
+          echo "deployment_uuid=$deployment_uuid" >> "$GITHUB_OUTPUT"
+
+      - name: Wait for Coolify deploy to finish
+        timeout-minutes: 15
+        env:
+          DEPLOYMENT_UUID: ${{ steps.coolify.outputs.deployment_uuid }}
+        run: |
+          while true; do
+            response=$(curl --fail-with-body -sS "$COOLIFY_URL/api/v1/deployments/$DEPLOYMENT_UUID" \
+              -H "Authorization: Bearer $COOLIFY_TOKEN")
+            status=$(jq -r '.status' <<<"$response")
+            echo "Coolify deployment status: $status"
+            case "$status" in
+              finished) exit 0 ;;
+              failed|cancelled-by-user|skipped)
+                echo "::error::Coolify deployment ended with status $status"
+                exit 1 ;;
+            esac
+            sleep 5
+          done

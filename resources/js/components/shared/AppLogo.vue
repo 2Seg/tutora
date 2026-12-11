@@ -1,38 +1,52 @@
 <script setup lang="ts">
+import type { RouteDefinition } from '@/wayfinder';
 import { Link } from '@inertiajs/vue3';
+import { computed } from 'vue';
+import { home } from '@/routes';
+import { useIsMobile } from '@/composables/useIsMobile';
+
+const { href = home(), compactOnMobile = false } = defineProps<{
+    href?: RouteDefinition<'get'>;
+    compactOnMobile?: boolean;
+}>();
+
+const isMobile = useIsMobile();
+const isCompact = computed(() => compactOnMobile && isMobile.value);
 </script>
 
 <template>
-    <Link>
+    <Link :href="href">
         <svg
             class="h-10 w-auto"
             xmlns="http://www.w3.org/2000/svg"
-            viewBox="0 0 206.9 70"
+            :viewBox="isCompact ? '0 0 77.2 70' : '0 0 184.1 70'"
             role="img"
             aria-labelledby="t"
         >
             <title id="t">tutora</title>
-            <g transform="translate(-386 -56)">
-                <path
-                    fill="#C6BAEA"
-                    d="M446 74h28a12 12 0 0 1 12 12v14a12 12 0 0 1-12 12h-4l4 14-16-14h-12a12 12 0 0 1-12-12V86a12 12 0 0 1 12-12z"
-                />
-                <path
-                    fill="#6A50B1"
-                    d="M398 56h34a12 12 0 0 1 12 12v22a12 12 0 0 1-12 12h-18l-14 14v-14h-2a12 12 0 0 1-12-12V68a12 12 0 0 1 12-12z"
-                />
-                <g
-                    stroke="#fff"
-                    stroke-width="3"
-                    stroke-linecap="round"
-                    fill="none"
-                >
-                    <path d="M415 71v16M408 75l14 8M408 83l14-8" />
+            <g transform="translate(-408.8 -56)">
+                <g transform="translate(408.8 56) scale(1.2868)">
+                    <g transform="translate(18.4 18.4) scale(0.8) translate(-434 -74)">
+                        <path
+                            fill="#C6BAEA"
+                            d="M446 74h28a12 12 0 0 1 12 12v14a12 12 0 0 1-12 12h-2l2 7-8-7h-20a12 12 0 0 1-12-12V86a12 12 0 0 1 12-12z"
+                        />
+                    </g>
+                    <g transform="scale(0.9) translate(-386 -56)">
+                        <path
+                            fill="#6A50B1"
+                            d="M398 56h34a12 12 0 0 1 12 12v22a12 12 0 0 1-12 12h-18l-14 14v-14h-2a12 12 0 0 1-12-12V68a12 12 0 0 1 12-12z"
+                        />
+                        <path
+                            d="M415 71v16M408 75l14 8M408 83l14-8"
+                            stroke="#fff"
+                            stroke-width="3"
+                            stroke-linecap="round"
+                            fill="none"
+                        />
+                    </g>
                 </g>
-                <g
-                    fill="#6A50B1"
-                    transform="translate(492 97) scale(0.03400 -0.03400)"
-                >
+                <g v-if="!isCompact" fill="#6A50B1" transform="translate(492 97) scale(0.03400 -0.03400)">
                     <path
                         transform="translate(0.0 0)"
                         d="M236.7 -16Q209 -16 182.3 -9.2Q155.7 -2.3 134.2 17Q112.7 36.3 100 73.8Q87.3 111.3 87.3 173.3L89.3 430.7L18.3 430.3V500Q47.7 501 76 520.5Q104.3 540 125.2 572Q146 604 153.3 640H214L213.3 500H354V435.7L213.3 433L212 176.3Q212 146 217.5 120.5Q223 95 237.3 80Q251.7 65 277.3 65Q296 65 320.5 77Q345 89 370 125L411 87.7Q385.7 50 359.2 29Q332.7 8 308.3 -1.8Q284 -11.7 265 -13.8Q246 -16 236.7 -16Z"
