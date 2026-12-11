@@ -6,6 +6,7 @@ import ProfileMenu from '@/components/user/UserMenu.vue';
 import MainHeader from '@/components/shared/MainHeader.vue';
 import { useUserNavigation } from '@/composables/navigation/useUserNavigation';
 import { Toaster } from '@/components/ui/sonner';
+import { dashboard } from '@/routes/teacher';
 
 const { current } = useUserNavigation();
 </script>
@@ -14,7 +15,7 @@ const { current } = useUserNavigation();
     <Head :title="current?.label" />
     <div class="flex min-h-dvh flex-col lg:h-dvh">
         <header class="flex items-center justify-between gap-4 px-4 pt-3 pb-1 sm:px-6">
-            <AppLogo></AppLogo>
+            <AppLogo :href="dashboard()" />
             <ProfileMenu></ProfileMenu>
         </header>
 

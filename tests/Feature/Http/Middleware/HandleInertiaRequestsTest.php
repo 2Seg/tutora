@@ -6,6 +6,7 @@ namespace Tests\Feature\Http\Middleware;
 
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Models\User;
+use Illuminate\Config\Repository;
 use Illuminate\Http\Request;
 use Tests\Feature\FeatureTestCase;
 
@@ -19,7 +20,12 @@ final class HandleInertiaRequestsTest extends FeatureTestCase
         parent::setUp();
 
         $this->request = new Request();
-        $this->handleInertiaRequests = new HandleInertiaRequests();
+        $this->handleInertiaRequests = new HandleInertiaRequests(new Repository([
+            'tutora' => [
+                'teacher_name' => 'Jane Doe',
+                'contact_email' => 'jane@example.com',
+            ],
+        ]));
     }
 
     public function testItSharesUserDataIfAuthenticated(): void
@@ -53,5 +59,18 @@ final class HandleInertiaRequestsTest extends FeatureTestCase
 
         // Assert
         $this->assertNull($actual['auth']['user']());
+    }
+
+    public function testItSharesTheTeacherNameAndContactEmail(): void
+    {
+        // Act
+        $actual = $this->handleInertiaRequests->share($this->request);
+
+        // Assert
+        $expected = [
+            'teacherName' => 'Jane Doe',
+            'contactEmail' => 'jane@example.com',
+        ];
+        $this->assertSame($expected, $actual['tutora']);
     }
 }

@@ -1,9 +1,11 @@
 import { Component } from 'vue';
 import AuthLayout from '@/layouts/AuthLayout.vue';
 import TeacherLayout from '@/layouts/TeacherLayout.vue';
+import PublicLayout from '@/layouts/PublicLayout.vue';
 
 const layouts: Record<string, Component> = {
     'auth/': AuthLayout,
+    'public/': PublicLayout,
     'teacher/': TeacherLayout,
 };
 
