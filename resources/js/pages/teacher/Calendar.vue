@@ -41,7 +41,7 @@ watch(selectedEventId, (eventId) =>
 </script>
 
 <template>
-    <div class="grid grid-cols-1 content-start gap-4 lg:grid-cols-[minmax(10rem,1fr)_minmax(0,6fr)] lg:gap-6">
+    <div class="grid grid-cols-1 content-start gap-4 lg:h-full lg:grid-cols-[minmax(10rem,1fr)_minmax(0,6fr)] lg:grid-rows-[minmax(0,1fr)] lg:gap-6">
         <div class="order-last flex flex-col gap-4 justify-between h-full bg-card rounded-2xl p-4 lg:order-0">
             <div class="flex flex-col gap-2 w-full">
                 <AvailabilitiesPopover :availabilities="props.availabilities" />

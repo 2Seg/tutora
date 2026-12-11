@@ -242,9 +242,9 @@ onMounted(() => {
 
 <template>
     <section
-        class="text-foreground min-w-0 **:data-moving:z-10 **:data-moving:scale-105 **:data-moving:shadow-lg"
+        class="text-foreground flex min-w-0 flex-col lg:h-full **:data-moving:z-10 **:data-moving:scale-105 **:data-moving:shadow-lg"
     >
-        <div>
+        <div class="flex flex-col lg:min-h-0 lg:flex-1">
             <header class="mb-4 flex flex-wrap items-center gap-x-4 gap-y-2">
                 <div class="flex items-center gap-1">
                     <Button size="sm" variant="secondary" @click="goToThisWeek">This week</Button>
@@ -262,7 +262,7 @@ onMounted(() => {
 
             <div
                 ref="scroller"
-                class="relative h-120 max-h-[75dvh] overflow-auto overscroll-contain rounded-2xl bg-card"
+                class="relative h-120 max-h-[75dvh] overflow-auto lg:h-auto lg:max-h-none lg:min-h-0 lg:flex-1 overscroll-contain rounded-2xl bg-card"
             >
                 <div :class="gridColumns" class="sticky top-0 z-30 h-10 border-b border-border bg-card">
                     <div class="sticky left-0 z-20 bg-card" />
