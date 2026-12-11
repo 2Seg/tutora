@@ -18,7 +18,7 @@ const { items, isActive } = useUserNavigation();
                 <NavigationMenuLink :active="isActive(item)" as-child>
                     <Link :href="item.href" class="flex flex-row items-center gap-2">
                         <component :is="item.icon" />
-                        {{ item.label }}
+                        <span class="sr-only sm:not-sr-only">{{ item.label }}</span>
                     </Link>
                 </NavigationMenuLink>
             </NavigationMenuItem>
