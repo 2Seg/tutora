@@ -9,35 +9,23 @@ return [
 
     'controller' => [
         'title' => 'Who we are',
-        'body' => 'Tutora is the booking tool of a French teaching business. The data controller is :name.',
-        'name' => '[Teacher name] (auto-entrepreneur)',
+        'body' => 'Tutora supports the teaching business of :name, an independent teacher registered in France as an auto-entrepreneur. Students use it to book their online lessons. :name is the data controller.',
         'contact' => 'For any question about your data, write to:',
-        'email' => 'privacy@tutora-learning.fr',
     ],
 
     'data' => [
-        'title' => 'Data we store',
-        'intro' => 'We only store what is needed to organise lessons:',
+        'title' => 'Data we collect',
+        'intro' => 'We only collect what is needed to organise your lessons:',
         'items' => [
-            'teacher_account' => 'the teacher account: name, email address and password (hashed);',
-            'students' => 'students\' names and email addresses;',
-            'lessons' => 'lessons: date, time, duration and status;',
-            'availabilities' => 'the teacher\'s availabilities;',
-            'google_email' => 'the email address of the connected Google account;',
-            'calendar_id' => 'the identifier of the Google calendar chosen for lessons;',
-            'google_token' => 'the Google OAuth token, stored encrypted.',
+            'identity' => 'your name and email address;',
+            'lessons' => 'the lessons you book.',
         ],
+        'no_sharing' => 'Your data is never sold, never used for advertising and only shared when it is needed to run your lessons.',
     ],
 
     'google' => [
-        'title' => 'Google user data',
-        'intro' => 'When the teacher connects a Google account, Tutora uses Google Calendar only to:',
-        'items' => [
-            'read_calendar_list' => 'read the list of calendars, so the teacher can choose the calendar for lessons;',
-            'manage_lesson_events' => 'create, update and delete lesson events on that chosen calendar.',
-        ],
-        'nothing_else' => 'Tutora does not read, change or delete any other event or calendar, and does nothing else with Google user data.',
-        'no_sharing' => 'Google user data is never sold, never shared with third parties and never used for advertising.',
+        'title' => 'Google Calendar',
+        'body' => 'When the teacher connects her Google Calendar, Tutora only uses it to add, update and remove lessons. This data is never shared, sold or used for advertising.',
         'limited_use_before' => 'Tutora\'s use and transfer to any other app of information received from Google APIs will adhere to the',
         'limited_use_link' => 'Google API Services User Data Policy',
         'limited_use_after' => ', including the Limited Use requirements.',
@@ -45,17 +33,12 @@ return [
 
     'hosting' => [
         'title' => 'Hosting',
-        'body' => 'The application and its database are hosted by OVH in France.',
+        'body' => 'Your data is hosted in France.',
     ],
 
     'retention' => [
         'title' => 'Retention',
-        'body' => 'Data is kept for as long as the account is in use, then deleted. The Google OAuth token is deleted as soon as the Google account is disconnected.',
-    ],
-
-    'disconnect' => [
-        'title' => 'Disconnecting Google',
-        'body' => 'The teacher can disconnect the Google account from Tutora at any time, which deletes the stored token. Access can also be revoked from the Google account settings at',
+        'body' => 'Data is kept for as long as your account is in use, then deleted.',
     ],
 
     'rights' => [
