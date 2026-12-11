@@ -10,6 +10,7 @@ import {
     atMinutes,
     CALENDAR_TIME_ZONE,
     describeTimezone,
+    FIRST_VISIBLE_HOUR_ON_MOUNT,
     fitLesson,
     fromWallClock,
     isSameDay,
@@ -211,7 +212,7 @@ function onBodyPointerDown(e: PointerEvent) {
 }
 
 function scrollToDefaultHour() {
-    if (scroller.value && body.value) scroller.value.scrollTop = (body.value.offsetHeight / 24) * 7;
+    if (scroller.value && body.value) scroller.value.scrollTop = (body.value.offsetHeight / 24) * FIRST_VISIBLE_HOUR_ON_MOUNT;
 }
 
 function scrollToSelectedEvent(): boolean {
