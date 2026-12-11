@@ -23,7 +23,7 @@ const props = withDefaults(
         itemLabel?: string;
         pageSize?: number;
     }>(),
-    { pageSize: 6 },
+    { pageSize: 8 },
 );
 
 const selectedRowId = defineModel<string | null>('selectedRowId', { default: null });
@@ -64,7 +64,7 @@ const to = computed(() => Math.min((pagination.value.pageIndex + 1) * pagination
 </script>
 
 <template>
-    <div class="space-y-4">
+    <div class="flex h-full flex-col gap-4">
         <div class="flex items-center justify-between gap-2">
             <SearchInput
                 :model-value="table.atoms.globalFilter.get() ?? ''"
@@ -75,7 +75,7 @@ const to = computed(() => Math.min((pagination.value.pageIndex + 1) * pagination
             <slot name="actions" />
         </div>
 
-        <div class="flex min-h-112 flex-col rounded-2xl bg-card p-4">
+        <div class="flex min-h-112 flex-1 flex-col rounded-2xl bg-card p-4">
             <Table class="table-fixed">
                 <TableHeader class="[&_tr]:border-0">
                     <TableRow
@@ -87,7 +87,7 @@ const to = computed(() => Math.min((pagination.value.pageIndex + 1) * pagination
                             v-for="header in headerGroup.headers"
                             :key="header.id"
                             :style="{ width: `${header.getSize()}px` }"
-                            class="h-auto px-3 pb-4 text-xs font-medium uppercase tracking-wider text-primary"
+                            class="h-auto px-3 pb-2 text-xs font-medium uppercase tracking-wider text-primary"
                         >
                             <FlexRender v-if="!header.isPlaceholder" :header="header" />
                         </TableHead>
@@ -120,7 +120,7 @@ const to = computed(() => Math.min((pagination.value.pageIndex + 1) * pagination
                 </TableBody>
             </Table>
 
-            <div class="mt-auto flex flex-col items-center gap-2 px-3 sm:flex-row sm:justify-between">
+            <div class="mt-auto flex flex-col items-center gap-2 px-3 pt-2 sm:flex-row sm:justify-between">
                 <p class="text-sm text-primary">
                     {{
                         $tChoice('common.pagination.results', total, {

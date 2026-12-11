@@ -4,6 +4,7 @@ export const MINUTES_PER_DAY: number = 24 * 60;
 export const SNAP_MINUTES = 10;
 export const DEFAULT_SLOT_MINUTES = 50;
 export const LESSON_DURATIONS = [25, 50, 80, 110] as const;
+export const FIRST_VISIBLE_HOUR_ON_MOUNT = 6;
 
 export const CALENDAR_TIME_ZONE = 'UTC';
 
