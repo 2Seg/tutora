@@ -15,7 +15,7 @@ const { current } = useUserNavigation();
     <Head :title="current?.label" />
     <div class="flex min-h-dvh flex-col lg:h-dvh">
         <header class="flex items-center justify-between gap-4 px-4 pt-3 pb-1 sm:px-6">
-            <AppLogo :href="dashboard()"></AppLogo>
+            <AppLogo :href="dashboard()" />
             <ProfileMenu></ProfileMenu>
         </header>
 
