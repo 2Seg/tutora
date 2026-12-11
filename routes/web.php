@@ -19,6 +19,8 @@ use Illuminate\Routing\Router;
 
 /** @var Router $router */
 
+$router->inertia('/', 'public/Home')->name('home');
+
 $router->middleware('guest')->name('auth.')->group(function (Router $router) {
     $router->inertia('/login', 'auth/Login')->name('show');
     $router->post('/login', LoginController::class)->name('login');
